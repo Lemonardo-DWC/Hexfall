@@ -1,0 +1,7 @@
+.env
+
+# os files
+.DS_Store
+
+# node files
+node_modules/
