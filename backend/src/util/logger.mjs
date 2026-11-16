@@ -1,4 +1,4 @@
-// backend error logger
+// backend logger functions
 
 // "[ERROR] - description - error - time"
 export function logError(msg, err) {
