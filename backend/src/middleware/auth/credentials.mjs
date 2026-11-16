@@ -9,7 +9,7 @@ export function validateCredentials() {
 
 // check for username: string, alphanumeric, length in [3, 32], whitespace trimmed
 function validateUsername() {
-	return body('username').isString().trim().isAlphanumeric().isLength({ min: 3, max: 32 });
+	return body('username').isString().trim().isLength({ min: 3, max: 32 }).isAlphanumeric();
 }
 
 // check for password: length >= 8
