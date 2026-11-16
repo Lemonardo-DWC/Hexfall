@@ -18,8 +18,8 @@ const SALT_ROUNDS = 10;
 // user inputs: username, password
 AuthRouter.post('/register', validateCredentials(), async (req, res) => {
 
-		const username = String(req.body.username);
-		const password = String(req.body.password);
+		const username = req.body.username;
+		const password = req.body.password;
 
 		try {
 			// hash password
@@ -50,8 +50,8 @@ AuthRouter.post('/register', validateCredentials(), async (req, res) => {
 // user inputs: username, password
 AuthRouter.post('/login', validateCredentials(), async (req, res) => {
 
-	const username = String(req.body.username);
-	const password = String(req.body.password);
+	const username = req.body.username;
+	const password = req.body.password;
 
 	try {
 		// find user

@@ -1,0 +1,27 @@
+import { body, validationResult } from 'express-validator';
+
+// helper to return both username and password middleware
+export function validateCredentials() {
+	return [validateUsername(), validatePassword(), checkCredentialsError]
+}
+
+// check for username: string, alphanumeric, length in [3, 32], whitespace trimmed
+function validateUsername() {
+	return body('username').isString().trim().isAlphanumeric().isLength({ min: 3, max: 32 });
+}
+
+// check for password: length >= 8
+function validatePassword() {
+	return body('password').isString().isLength({ min: 8 });
+}
+
+// error handler for validators
+function checkCredentialsError(req, res, next) {
+	const errors = validationResult(req);
+	if (!errors.isEmpty())
+		return res.status(401).json('access denied');
+	
+	next()
+}
+
+export default validateCredentials;
