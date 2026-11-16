@@ -1,3 +1,5 @@
+// middleware functions for validating user credentials for auth contexts
+
 import { body, validationResult } from 'express-validator';
 
 // helper to return both username and password middleware
