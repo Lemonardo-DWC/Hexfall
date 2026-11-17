@@ -1,6 +1,5 @@
 .env
 
-
 # build artifacts
 node_modules/
 dist/
