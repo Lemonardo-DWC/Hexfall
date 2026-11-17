@@ -6,7 +6,7 @@ import 'dotenv/config';
 export function startSession(req, res, user) {
 	req.session.username = user.username;
 
-	// remove discordUser from session memory; just in case
+	// remove discordUser from session memory
 	delete req.session.discordUser;
 
 	setUsernameCookie(res, user.username);
