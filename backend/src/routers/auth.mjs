@@ -31,7 +31,7 @@ AuthRouter.post('/register/', validateCredentials({ isOauth: false }), async (re
 		const [user] = await HexfallDb`
 			insert into users (username, password_hash)
 			values (${username}, ${pwHash})
-			returning username
+			returning id, username
 		`;
 
 		// start session
@@ -57,7 +57,7 @@ AuthRouter.post('/login/', validateCredentials({ isOauth: false }), async (req, 
 	try {
 		// find user
 		const [user] = await HexfallDb`
-			select username, password_hash
+			select id, username, password_hash
 			from users
 			where username = ${username}
 		`;
@@ -145,7 +145,7 @@ AuthRouter.get('/redirect/discord/oauth/', async (req, res) => {
 
 		// check if user is registered
 		const [discordUser] = await HexfallDb`
-			select username
+			select id, username
 			from users
 			where discord_id = ${user.id}
 		`;
@@ -186,7 +186,7 @@ AuthRouter.post('/register/discord/oauth/', validateCredentials({ isOauth: true 
 		const [user] = await HexfallDb`
 			insert into users (username, discord_id)
 			values (${username}, ${req.session.discordUser.id})
-			returning username
+			returning id, username
 		`;
 
 		// start session

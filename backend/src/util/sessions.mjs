@@ -5,6 +5,7 @@ import 'dotenv/config';
 // start session for user
 export function startSession(req, res, user) {
 	req.session.username = user.username;
+	req.session.userId   = user.id;
 
 	// remove discordUser from session memory
 	delete req.session.discordUser;
