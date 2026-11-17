@@ -2,12 +2,17 @@
 
 import 'dotenv/config';
 
+// start session for user
 export function startSession(req, res, user) {
 	req.session.username = user.username;
+
+	// remove discordUser from session memory; just in case
+	delete req.session.discordUser;
 
 	setUsernameCookie(res, user.username);
 }
 
+// end current user session
 export function endSession(req, res) {
 	req.session.destroy(function (err) {
 		if (err) return res.status(500).json('could not log out user');
@@ -28,7 +33,6 @@ function setUsernameCookie(res, username) {
 }
 
 function clearUsernameCookie(res) {
-
 	res.clearCookie('username', {
 		maxAge: 1000 * 60 * 60 * 24 * 7, // one week in milliseconds
 		secure: process.env.NODE_ENV == 'production', // sets the secure flag only with HTTPS in production 

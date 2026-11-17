@@ -24,7 +24,7 @@ app.use(session({
 	saveUninitialized: true,
 	cookie: {
 		httpOnly: true,
-		sameSite: true,
+		sameSite: 'lax',
 		secure: process.env.NODE_ENV == "production", // only set secure flag with https in prod
 	}
 }))
