@@ -2,9 +2,13 @@
 
 import { body, validationResult } from 'express-validator';
 
-// helper to return both username and password middleware
-export function validateCredentials() {
-	return [validateUsername(), validatePassword(), checkCredentialsError]
+// helper to return appropriate middleware functions in an array
+function validateCredentials(opt) {
+	if (opt.isOauth) {
+		return [validateUsername(), checkCredentialsError];
+	}
+
+	return [validateUsername(), validatePassword(), checkCredentialsError];
 }
 
 // check for username: string, alphanumeric, length in [3, 32], whitespace trimmed
@@ -20,8 +24,7 @@ function validatePassword() {
 // error handler for validators
 function checkCredentialsError(req, res, next) {
 	const errors = validationResult(req);
-	if (!errors.isEmpty())
-		return res.status(401).json('access denied');
+	if (!errors.isEmpty()) return res.status(400).json('bad request');
 	
 	next()
 }
