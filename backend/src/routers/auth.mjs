@@ -91,7 +91,7 @@ AuthRouter.delete('/logout/', async (req, res) => {
 // user inputs: NONE
 AuthRouter.get('/init_oauth/discord/', async (req, res) => {
 
-	return res.redirect(process.env.DISCORD_OAUTH_URL);
+	return res.redirect(process.env.DEV_DISCORD_OAUTH_URL);
 });
 
 // user input: code
