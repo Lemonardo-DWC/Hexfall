@@ -1,0 +1,15 @@
+#leaderboard {
+  flex: 1;
+}
+
+table {
+  margin: 20px auto;
+  border-collapse: collapse;
+  width: 80%;
+}
+
+th, td {
+  border: 1px solid #b8b6b6;
+  padding: 10px;
+  text-align: center;
+}

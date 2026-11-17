@@ -1,0 +1,59 @@
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 30px;
+  border-bottom: 1px solid #ccc;
+}
+
+main {
+  padding: 20px;
+}
+
+aside {
+  width: 220px;
+  flex-shrink: 0;
+  text-align: left;
+  border: 1px solid #ccc;
+}
+
+aside section {
+  padding: 15px;
+}
+
+#modifier {
+  border-top: 1px solid #ccc;
+}
+
+#menu {
+  padding: 10px;
+  border-bottom: 1px solid #ccc;
+  text-align: left;
+}
+
+button {
+  padding: 10px 16px;
+  border: 1px solid #999;
+  border-radius: 5px;
+  background-color: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#game[hidden],
+#leaderboard[hidden],
+#profile[hidden],
+#menu[hidden] {
+  display: none;
+}
