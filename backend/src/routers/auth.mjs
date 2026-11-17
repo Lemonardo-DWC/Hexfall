@@ -119,7 +119,7 @@ AuthRouter.get('/redirect/discord/', async (req, res) => {
 			client_secret: process.env.DISCORD_CLIENT_SECRET,
 			grant_type: 'authorization_code',
 			code: code,
-			redirect_uri: `${process.env.DEV_BACKEND_DOMAIN}/api/auth/redirect/discord/`,
+			redirect_uri: `${process.env.DEV_BACKEND_DOMAIN}/api/auth/redirect/discord`,
 		};
 
 		/* response structure:
@@ -138,20 +138,13 @@ AuthRouter.get('/redirect/discord/', async (req, res) => {
 		// get user object, need its id to identify users using discord oauth
 
 		/* response structure:
-		{
-			application: partial application object,
-			scopes: string[],
-			expires: ISO8601 timestamp,
-			user: user object
-		}
-
-		user structure: https://docs.discord.com/developers/resources/user#user-object
+			https://docs.discord.com/developers/resources/user#user-object
 		*/
 		const userResponse = await axios.get(process.env.DISCORD_CURRENT_USER_URL, {
 			headers: { 'Authorization': `Bearer ${tokenResponse.data.access_token}` },
 		});
 
-		const { user } = userResponse.data;
+		const user = userResponse.data;
 
 		// check if user is registered
 		const [discordUser] = await HexfallDb`
