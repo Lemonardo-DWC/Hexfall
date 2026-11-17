@@ -1,7 +1,7 @@
 // auth endpoints
 //
 // IMPORTANT: endpoints assume user inputs have already been
-//            processed and are safe to use directly
+//            processed by middleware and are safe to use directly
 
 import 'dotenv/config';
 import express from 'express';
@@ -21,8 +21,7 @@ const SALT_ROUNDS = 10;
 // user inputs: username, password
 AuthRouter.post('/register/', validateCredentials({ isOauth: false }), async (req, res) => {
 
-	const { username } = req.body;
-	const { password } = req.body;
+	const { username, password } = req.body;
 
 	try {
 		// hash password
@@ -32,7 +31,7 @@ AuthRouter.post('/register/', validateCredentials({ isOauth: false }), async (re
 		const [user] = await HexfallDb`
 			insert into users (username, password_hash)
 			values (${username}, ${pwHash})
-			returning id, username
+			returning username
 		`;
 
 		// start session
@@ -53,8 +52,7 @@ AuthRouter.post('/register/', validateCredentials({ isOauth: false }), async (re
 // user inputs: username, password
 AuthRouter.post('/login/', validateCredentials({ isOauth: false }), async (req, res) => {
 
-	const { username } = req.body;
-	const { password } = req.body;
+	const { username, password } = req.body;
 
 	try {
 		// find user
@@ -67,7 +65,7 @@ AuthRouter.post('/login/', validateCredentials({ isOauth: false }), async (req, 
 		if (!user || !user.password_hash)
 			return res.status(401).json('access denied');
 
-		// validate pw
+		// validate password
 		const valid = await compare(password, user.password_hash);
 
 		if (!valid)
@@ -94,14 +92,13 @@ AuthRouter.delete('/logout/', async (req, res) => {
 AuthRouter.get('/init_oauth/discord/', async (req, res) => {
 
 	return res.redirect(process.env.DISCORD_OAUTH_URL);
-
 });
 
 // user input: code
 //     - safe to use without validation since we only use this through discord's api
 //
 // discord oauth redirect; TODO: implement use of state parameter for security
-AuthRouter.get('/redirect/discord/', async (req, res) => {
+AuthRouter.get('/redirect/discord/oauth/', async (req, res) => {
 	const { code, error } = req.query;
 
 	if (!code || error) {
@@ -109,17 +106,17 @@ AuthRouter.get('/redirect/discord/', async (req, res) => {
 	}
 
 	try {
-		// exchange for user access token to make requests on user's behalf
-		// need this to fetch their discord id
+		// exchange req.query.code for user access token to make requests
+		// on user's behalf need this to fetch their discord id
 		//
-		// TODO: to update redirect uri in production:
-		//             `https://${process.env.DOMAIN}/api/auth/redirect/discord/`
+		// TODO: update redirect uri in production:
+		//             `https://${process.env.DOMAIN}/api/auth/redirect/discord/oauth`
 		const data = {
 			client_id: process.env.DISCORD_CLIENT_ID,
 			client_secret: process.env.DISCORD_CLIENT_SECRET,
 			grant_type: 'authorization_code',
 			code: code,
-			redirect_uri: `${process.env.DEV_BACKEND_DOMAIN}/api/auth/redirect/discord`,
+			redirect_uri: `${process.env.DEV_BACKEND_DOMAIN}/api/auth/redirect/discord/oauth`,
 		};
 
 		/* response structure:
@@ -141,7 +138,7 @@ AuthRouter.get('/redirect/discord/', async (req, res) => {
 			https://docs.discord.com/developers/resources/user#user-object
 		*/
 		const userResponse = await axios.get(process.env.DISCORD_CURRENT_USER_URL, {
-			headers: { 'Authorization': `Bearer ${tokenResponse.data.access_token}` },
+			headers: { 'Authorization': `${tokenResponse.data.token_type} ${tokenResponse.data.access_token}` },
 		});
 
 		const user = userResponse.data;
@@ -189,7 +186,7 @@ AuthRouter.post('/register/discord/oauth/', validateCredentials({ isOauth: true 
 		const [user] = await HexfallDb`
 			insert into users (username, discord_id)
 			values (${username}, ${req.session.discordUser.id})
-			returning id, username
+			returning username
 		`;
 
 		// start session
