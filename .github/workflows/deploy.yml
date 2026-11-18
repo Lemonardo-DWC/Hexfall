@@ -72,9 +72,23 @@ jobs:
         run: |
           ssh -i ~/.ssh/id_deploy "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}" bash -s <<'SCRIPT'
           set -euo pipefail
+
+          # accept github.com's host key the first time the VM connects to it
+          export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new"
+
+          # first deploy: clone the repo
+          if [ ! -d ~/hexfall/.git ]; then
+            git clone "git@github.com:${{ github.repository }}.git" ~/hexfall
+          fi
+
           cd ~/hexfall
           git fetch --prune origin
           git reset --hard origin/main
+
+          if [ ! -f ~/hexfall-env/.env ]; then
+            echo "missing ~/hexfall-env/.env on the VM" >&2
+            exit 1
+          fi
           ln -sfn ~/hexfall-env/.env .env
           SCRIPT
 
