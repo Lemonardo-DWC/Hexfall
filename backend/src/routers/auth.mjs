@@ -102,7 +102,7 @@ AuthRouter.get('/redirect/discord/oauth/', async (req, res) => {
 	const { code, error } = req.query;
 
 	if (!code || error) {
-		return res.redirect(`${process.env.DEV_FRONTEND_DOMAIN}/login`);
+		return res.redirect(`${process.env.DEV_FRONTEND_DOMAIN}/`);
 	}
 
 	try {
@@ -155,7 +155,7 @@ AuthRouter.get('/redirect/discord/oauth/', async (req, res) => {
 		if (!discordUser) {
 			req.session.discordUser = { id: user.id };
 			// TODO: to update this when the page is ready and also update again in production
-			return res.redirect(`${process.env.DEV_FRONTEND_DOMAIN}/discord_oauth/register`);
+			return res.redirect(`${process.env.DEV_FRONTEND_DOMAIN}/?discord_register=1`);
 		}
 
 		// user is registered, start session

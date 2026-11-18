@@ -1,10 +1,12 @@
 import { renderHexMap } from './hexmap.mjs';
 import { renderLeaderboard } from './leaderboard.mjs';
 import { renderProfile } from './profile.mjs';
+import { initAuth } from './auth.mjs';
 
 renderHexMap();
 renderLeaderboard();
 renderProfile();
+initAuth();
 
 const menuButton = document.getElementById("menu-button");
 const menu = document.getElementById("menu");

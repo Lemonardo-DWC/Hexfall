@@ -57,3 +57,64 @@ button:disabled {
 #menu[hidden] {
   display: none;
 }
+
+/* overlays ------------------------------------------------------------ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.overlay.error-overlay {
+  z-index: 1001;
+}
+
+.overlay .card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: calc(100% - 40px);
+  max-width: 400px;
+  padding: 24px;
+  border-radius: 8px;
+  background-color: white;
+  text-align: left;
+}
+
+.overlay-card-title {
+  margin: 0;
+}
+
+.informative-prompt {
+  font-size: 0.9em;
+  color: #555;
+}
+
+.input-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.input-field input {
+  padding: 8px;
+}
+
+.card-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card-buttons input[type="submit"] {
+  padding: 10px 16px;
+  border: 1px solid #999;
+  border-radius: 5px;
+  background-color: white;
+  cursor: pointer;
+}
