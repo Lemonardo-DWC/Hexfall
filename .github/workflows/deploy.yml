@@ -1,0 +1,87 @@
+# CI on every PR and push to main; deploys to the VM on push to main.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions):
+#   VM_HOST         VM address, e.g. hexfall.example.com
+#   VM_USER         SSH user on the VM
+#   VM_SSH_KEY      private key for that user (its public key goes in ~/.ssh/authorized_keys on the VM)
+#   VM_KNOWN_HOSTS  output of `ssh-keyscan <VM_HOST>`, so the runner can verify the VM
+
+name: CI / Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check backend syntax
+        run: find backend/src -name '*.mjs' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Upload frontend build
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 1
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy          # one deploy at a time; a newer push waits instead of overlapping
+      cancel-in-progress: false
+    steps:
+      - name: Download frontend build
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.VM_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Update code on the VM
+        run: |
+          ssh -i ~/.ssh/id_deploy "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}" bash -s <<'SCRIPT'
+          set -euo pipefail
+          cd ~/hexfall
+          git fetch --prune origin
+          git reset --hard origin/main
+          ln -sfn ~/hexfall-env/.env .env
+          SCRIPT
+
+      - name: Copy frontend build to the VM
+        run: |
+          rsync -az --delete -e "ssh -i ~/.ssh/id_deploy" \
+            dist/ "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}:~/hexfall/frontend/dist/"
+
+      - name: Restart containers
+        run: |
+          ssh -i ~/.ssh/id_deploy "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}" bash -s <<'SCRIPT'
+          set -euo pipefail
+          cd ~/hexfall
+          docker compose up -d --build --remove-orphans
+          docker image prune -f
+          SCRIPT

@@ -67,8 +67,8 @@ services:
     build: ./backend
     init: true
     environment:
-      DEV_FRONTEND_DOMAIN: ${DEV_FRONTEND_DOMAIN}
-      DEV_BACKEND_DOMAIN: ${DEV_BACKEND_DOMAIN}
+      FRONTEND_URL: ${FRONTEND_URL}
+      BACKEND_URL: ${BACKEND_URL}
       DB_HOST: db
       DB_PORT: 5432
       DB_NAME: ${DB_NAME}

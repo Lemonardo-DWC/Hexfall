@@ -91,7 +91,7 @@ AuthRouter.delete('/logout/', async (req, res) => {
 // user inputs: NONE
 AuthRouter.get('/init_oauth/discord/', async (req, res) => {
 
-	return res.redirect(process.env.DEV_DISCORD_OAUTH_URL);
+	return res.redirect(process.env.DISCORD_OAUTH_URL);
 });
 
 // user input: code
@@ -102,21 +102,18 @@ AuthRouter.get('/redirect/discord/oauth/', async (req, res) => {
 	const { code, error } = req.query;
 
 	if (!code || error) {
-		return res.redirect(`${process.env.DEV_FRONTEND_DOMAIN}/`);
+		return res.redirect(`${process.env.FRONTEND_URL}/`);
 	}
 
 	try {
 		// exchange req.query.code for user access token to make requests
 		// on user's behalf need this to fetch their discord id
-		//
-		// TODO: update redirect uri in production:
-		//             `https://${process.env.DOMAIN}/api/auth/redirect/discord/oauth`
 		const data = {
 			client_id: process.env.DISCORD_CLIENT_ID,
 			client_secret: process.env.DISCORD_CLIENT_SECRET,
 			grant_type: 'authorization_code',
 			code: code,
-			redirect_uri: `${process.env.DEV_BACKEND_DOMAIN}/api/auth/redirect/discord/oauth`,
+			redirect_uri: `${process.env.BACKEND_URL}/api/auth/redirect/discord/oauth`,
 		};
 
 		/* response structure:
@@ -154,15 +151,14 @@ AuthRouter.get('/redirect/discord/oauth/', async (req, res) => {
 		// page for them to set a username and register
 		if (!discordUser) {
 			req.session.discordUser = { id: user.id };
-			// TODO: to update this when the page is ready and also update again in production
-			return res.redirect(`${process.env.DEV_FRONTEND_DOMAIN}/?discord_register=1`);
+			return res.redirect(`${process.env.FRONTEND_URL}/?discord_register=1`);
 		}
 
 		// user is registered, start session
 		startSession(req, res, discordUser);
 
 		// redirect user to main page
-		return res.redirect(`${process.env.DEV_FRONTEND_DOMAIN}/`);
+		return res.redirect(`${process.env.FRONTEND_URL}/`);
 
 	} catch (err) {
 		logError('failed to verify with discord oauth', err);
