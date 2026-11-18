@@ -26,6 +26,9 @@ npm run dev
 in production, nginx routes requests starting with `/api` to backend, and all others
 to frontend
 
+in local development (running frontend with 'npm run dev'), vite has been configured
+to route paths starting with `/api` to `localhost:3000`
+
 regarding url paths for local dev:
 
 - `process.env.DEV_FRONTEND_DOMAIN`
