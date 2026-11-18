@@ -55,11 +55,14 @@ jobs:
       group: deploy          # one deploy at a time; a newer push waits instead of overlapping
       cancel-in-progress: false
     steps:
+      # the runner copies the code to the VM, so the VM never needs access to GitHub
+      - uses: actions/checkout@v4
+
       - name: Download frontend build
         uses: actions/download-artifact@v4
         with:
           name: frontend-dist
-          path: dist
+          path: frontend/dist
 
       - name: Set up SSH
         run: |
@@ -68,40 +71,34 @@ jobs:
           chmod 600 ~/.ssh/id_deploy
           echo "${{ secrets.VM_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
 
-      - name: Update code on the VM
+      - name: Prepare the VM
         run: |
           ssh -i ~/.ssh/id_deploy "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}" bash -s <<'SCRIPT'
           set -euo pipefail
-
-          # accept github.com's host key the first time the VM connects to it
-          export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new"
-
-          # first deploy: clone the repo
-          if [ ! -d ~/hexfall/.git ]; then
-            git clone "git@github.com:${{ github.repository }}.git" ~/hexfall
-          fi
-
-          cd ~/hexfall
-          git fetch --prune origin
-          git reset --hard origin/main
-
           if [ ! -f ~/hexfall-env/.env ]; then
             echo "missing ~/hexfall-env/.env on the VM" >&2
             exit 1
           fi
-          ln -sfn ~/hexfall-env/.env .env
+          mkdir -p ~/hexfall
           SCRIPT
 
-      - name: Copy frontend build to the VM
+      - name: Copy code and frontend build to the VM
+        # --delete removes files deleted from the repo; excluded paths are left alone,
+        # so the .env symlink on the VM survives
         run: |
-          rsync -az --delete -e "ssh -i ~/.ssh/id_deploy" \
-            dist/ "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}:~/hexfall/frontend/dist/"
+          rsync -az --delete \
+            --exclude '.git/' \
+            --exclude 'node_modules/' \
+            --exclude '.env' \
+            -e "ssh -i ~/.ssh/id_deploy" \
+            ./ "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}:~/hexfall/"
 
       - name: Restart containers
         run: |
           ssh -i ~/.ssh/id_deploy "${{ secrets.VM_USER }}@${{ secrets.VM_HOST }}" bash -s <<'SCRIPT'
           set -euo pipefail
           cd ~/hexfall
+          ln -sfn ~/hexfall-env/.env .env
           docker compose up -d --build --remove-orphans
           docker image prune -f
           SCRIPT
