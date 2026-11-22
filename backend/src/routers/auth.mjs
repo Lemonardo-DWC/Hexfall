@@ -148,7 +148,7 @@ AuthRouter.get('/redirect/discord/oauth/', async (req, res) => {
 		`;
 
 		// user is not registered, store user in session memory, and redirect user to
-		// page for them to set a username and register
+		// page main page with a query parameter indicating a pending username registration
 		if (!discordUser) {
 			req.session.discordUser = { id: user.id };
 			return res.redirect(`${process.env.FRONTEND_URL}/?discord_register=1`);

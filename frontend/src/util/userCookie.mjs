@@ -1,6 +1,5 @@
 // get current user from cookie
-// note that this function is synchronous
-function parseUserCookie() {
+export default function parseUserCookie() {
 	const value = document.cookie
 		.split('; ')
 		.find((cookie) => cookie.startsWith('username='))
@@ -10,5 +9,3 @@ function parseUserCookie() {
 
 	return decodeURIComponent(value);
 }
-
-export default parseUserCookie;
