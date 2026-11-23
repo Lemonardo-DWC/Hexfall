@@ -25,7 +25,7 @@ export function endSession(req, res) {
 	});
 }
 
-function setUsernameCookie(res, username) {
+export function setUsernameCookie(res, username) {
 	res.cookie('username', username, {
 		maxAge: 1000 * 60 * 60 * 24 * 7, // one week in milliseconds
 		secure: process.env.NODE_ENV == 'production', // sets the secure flag only with HTTPS in production 
@@ -33,7 +33,7 @@ function setUsernameCookie(res, username) {
 	})
 }
 
-function clearUsernameCookie(res) {
+export function clearUsernameCookie(res) {
 	res.clearCookie('username', {
 		maxAge: 1000 * 60 * 60 * 24 * 7, // one week in milliseconds
 		secure: process.env.NODE_ENV == 'production', // sets the secure flag only with HTTPS in production 

@@ -5,13 +5,19 @@
 
 import 'dotenv/config';
 import express from 'express';
-import session from 'express-session';
 import { compare, hash } from 'bcrypt';
 import axios from 'axios';
 
 import HexfallDb, { PG_UNIQUE_VIOLATION } from '#root/db/db.mjs';
 import { logError } from '#root/util/logger.mjs';
-import { startSession, endSession } from '#root/util/sessions.mjs';
+
+import {
+	startSession,
+	endSession,
+	setUsernameCookie,
+	clearUsernameCookie,
+} from '#root/util/sessions.mjs';
+
 import validateCredentials from '#root/middleware/auth/credentials.mjs';
 
 const AuthRouter = express.Router();
@@ -198,6 +204,20 @@ AuthRouter.post('/register/discord/oauth/', validateCredentials({ isOauth: true 
 		logError('failed to create user account', err);
 		return res.status(500).json('failed to create user account');
 	}
+});
+
+// user input: NONE
+AuthRouter.get('/session/', async (req, res) => {
+
+	// no session, user is not logged in
+	if(!req.session || !req.session.username) {
+		clearUsernameCookie(res);
+		return res.status(401).json('user is not logged in');
+	}
+
+	// session exists, ensure the cookie is attached
+	setUsernameCookie(res, req.session.username);
+	return res.json({ userId: req.session.userId, username: req.session.username });
 });
 
 export default AuthRouter;

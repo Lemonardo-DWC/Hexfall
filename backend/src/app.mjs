@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { createServer } from 'http';
 import express from 'express';
 import session from 'express-session';
-import { compare, hash } from 'bcrypt';
+import connectPgSimple from 'connect-pg-simple';
 
 // internal imports //////////////////////////////
 
@@ -12,6 +12,7 @@ import AuthRouter from './routers/auth.mjs';
 
 const PORT = 3000;
 const app = express();
+const pgSession = connectPgSimple(session);
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: false }));
@@ -19,15 +20,26 @@ app.use(express.urlencoded({ extended: false }));
 app.set("trust proxy", 2);
 
 app.use(session({
+	store: new pgSession({
+		conObject: {
+			user: process.env.DB_USER,
+			password: process.env.DB_PASSWORD,
+			host: process.env.DB_HOST,
+			port: process.env.DB_PORT,
+			database: process.env.DB_NAME,
+		},
+		createTableIfMissing: true,
+	}),
 	secret: process.env.SESSION_SECRET, // DONT FORGET
 	resave: false,
-	saveUninitialized: true,
+	saveUninitialized: false,
 	cookie: {
 		httpOnly: true,
 		sameSite: 'lax',
 		secure: process.env.NODE_ENV == "production", // only set secure flag with https in prod
+		maxAge: 1000 * 60 * 60 * 24 * 7, // one week in milliseconds
 	}
-}))
+}));
 
 /////////////////////////////////////////////////////////////////
 
