@@ -6,6 +6,8 @@ import connectPgSimple from 'connect-pg-simple';
 
 // internal imports //////////////////////////////
 
+import { logRequest } from './util/logger.mjs';
+
 import AuthRouter from './routers/auth.mjs';
 
 //////////////////////////////////////////////////
@@ -40,6 +42,9 @@ app.use(session({
 		maxAge: 1000 * 60 * 60 * 24 * 7, // one week in milliseconds
 	}
 }));
+
+// backend request logger for auditing
+app.use('/', logRequest);
 
 /////////////////////////////////////////////////////////////////
 
