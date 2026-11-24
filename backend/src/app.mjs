@@ -1,3 +1,5 @@
+// app entry point
+
 import 'dotenv/config';
 import { createServer } from 'http';
 import express from 'express';
@@ -24,10 +26,10 @@ app.set("trust proxy", 2);
 app.use(session({
 	store: new pgSession({
 		conObject: {
-			user: process.env.DB_USER,
+			user:     process.env.DB_USER,
 			password: process.env.DB_PASSWORD,
-			host: process.env.DB_HOST,
-			port: process.env.DB_PORT,
+			host:     process.env.DB_HOST,
+			port:     process.env.DB_PORT,
 			database: process.env.DB_NAME,
 		},
 		createTableIfMissing: true,
@@ -47,9 +49,6 @@ app.use(session({
 app.use('/', logRequest);
 
 /////////////////////////////////////////////////////////////////
-
-// serving frontend files TODO
-// if (process.env.NODE_ENV=="development") app.use(express.static("../../frontend/src"));
 
 // authentication router
 app.use('/api/auth/', AuthRouter);

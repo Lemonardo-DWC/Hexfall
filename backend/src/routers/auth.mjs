@@ -92,7 +92,7 @@ AuthRouter.post('/login/', validateCredentials({ isOauth: false }), async (req, 
 });
 
 // user inputs: NONE
-AuthRouter.delete('/logout/', async (req, res) => {
+AuthRouter.delete('/logout/', (req, res) => {
 
 	endSession(req, res);
 });
@@ -135,9 +135,9 @@ AuthRouter.get('/redirect/discord/oauth/', checkState, async (req, res) => {
 
 	try {
 		// exchange req.query.code for user access token to make requests
-		// on user's behalf need this to fetch their discord id
+		// on user's behalf; the token is needed to fetch their discord id
 		const data = {
-			client_id: process.env.DISCORD_CLIENT_ID,
+			client_id:     process.env.DISCORD_CLIENT_ID,
 			client_secret: process.env.DISCORD_CLIENT_SECRET,
 			grant_type: 'authorization_code',
 			code: code,
@@ -229,7 +229,7 @@ AuthRouter.post('/register/discord/oauth/', validateCredentials({ isOauth: true 
 });
 
 // user input: NONE
-AuthRouter.get('/session/', async (req, res) => {
+AuthRouter.get('/session/', (req, res) => {
 
 	// no session, user is not logged in
 	if(!req.session || !req.session.username) {

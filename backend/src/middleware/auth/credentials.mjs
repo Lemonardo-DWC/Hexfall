@@ -4,10 +4,13 @@ import { body, validationResult } from 'express-validator';
 
 // helper to return appropriate middleware functions in an array
 function validateCredentials(opt) {
+
+	// oauth middleware
 	if (opt.isOauth) {
 		return [validateUsername(), checkCredentialsError];
 	}
 
+	// username + password middleware
 	return [validateUsername(), validatePassword(), checkCredentialsError];
 }
 
