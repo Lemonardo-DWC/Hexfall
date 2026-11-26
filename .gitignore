@@ -5,6 +5,9 @@ node_modules/
 dist/
 dist-ssr/
 
+# local uploads (production uses a docker volume via UPLOAD_DIR)
+uploads/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

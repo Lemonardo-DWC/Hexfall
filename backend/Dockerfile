@@ -5,5 +5,7 @@ WORKDIR /home/app
 COPY ./src ./
 RUN npm install
 
+RUN mkdir -p /home/app/uploads
+
 EXPOSE 3000
 CMD ["npm", "run", "prod"]

@@ -1,7 +1,7 @@
 // app entry point
 
 import 'dotenv/config';
-import { createServer } from 'http';
+import { createServer } from 'node:http';
 import express from 'express';
 import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
@@ -11,6 +11,7 @@ import connectPgSimple from 'connect-pg-simple';
 import { logRequest } from './util/logger.mjs';
 
 import AuthRouter from './routers/auth.mjs';
+import ProfileRouter from './routers/profile.mjs';
 
 //////////////////////////////////////////////////
 
@@ -52,6 +53,9 @@ app.use('/', logRequest);
 
 // authentication router
 app.use('/api/auth/', AuthRouter);
+
+// profile router
+app.use('/api/profile/', ProfileRouter);
 
 /////////////////////////////////////////////////////////////////
 
