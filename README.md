@@ -165,6 +165,7 @@ Le Xu:
 - Deployment setup (ci, reverse proxy, certificate manager)
 - Initial DB setup
 - End-to-End authentication (local authentication, OAuth, routes, middleware, frontend, backend)
+- User profile endpoints (reading/updating user profiles)
 - Backend Utilities
 - Frontend Utilities
 
