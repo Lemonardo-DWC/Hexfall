@@ -83,12 +83,14 @@ Structure and local dev notes for each app are in their respective directories
 ├── backend/...           (see 'backend/src/README.md')
 ├── frontend/...          (see 'backend/src/README.md')
 └── internal
-    └── db
-        ├── 01_schema.sql
-        ├── 02_views.sql
-        ├── 03_seed_modifiers.sql
-        ├── 04_connect_pg_simple.sql
-        └── schema.md
+    ├── db
+    │   ├── 01_schema.sql
+    │   ├── 02_views.sql
+    │   ├── 03_seed_modifiers.sql
+    │   ├── 04_connect_pg_simple.sql
+    │   └── schema.md
+    └── ops
+        └── crontab
 ```
 
 ## Links
@@ -118,6 +120,7 @@ Backend is built with Node.js, Express, PostgreSQL. Libraries used are:
 - connect-pg-simple
 - bcrypt
 - express-validator
+- multer
 - axios
 - dotenv
 
@@ -129,6 +132,17 @@ Frontend is built with JS, React, Vite. Libraries used are:
 Third-party API:
 
 - Discord (OAuth2, Discord Bot)
+
+Game resolution:
+
+A cron job runs a script (`backend/src/jobs/resolve.mjs`) every hour, resolving
+games past their cutoff time, freezes final ranks for past weeks, and creates
+upcoming games.
+
+Scoring is a function with no database access so it can be tested on mock data.
+
+The job is safe to run any number of times; it skips finished work to avoid
+double counting, and backfills when necessary.
 
 ## Deployment
 
@@ -146,6 +160,15 @@ CI pipeline:
 - Pushes to main run the same check and build, rsyncs the repo with the built frontend
   to the VM, creates a symbolic link in the project root directory to the `.env` file stored in a
   separate directory on the VM, and runs `docker compose up -d --build`
+
+Scheduled jobs:
+
+- cron on the VM runs an hourly resolution job (`internal/ops/crontab`), as a one-off
+  container on the backend image (`docker compose run --rm`)
+- `flock` is used to prevent overlapping runs
+- cron job output is appended to `~/hexfall-cron.log`
+- the VM clock is UTC, which is when games cut off and resolve at
+- if the VM was down, the next hourly run backfills anything that was missed
 
 ## Challenges
 
