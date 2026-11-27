@@ -1,6 +1,8 @@
+// middleware function for checking 'state' parameter for discord oauth
+
 import 'dotenv/config';
 
-// validates the state attached to the request against state stored in user session
+// validates the state attached to the request against the state stored in user session
 function checkState(req, res, next) {
 
 	const { state } = req.query;

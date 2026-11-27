@@ -18,6 +18,7 @@ export function endSession(req, res) {
 	req.session.destroy(function (err) {
 		if (err) return res.status(500).json('could not log out user');
 
+		// clear cookies
 		res.clearCookie('connect.sid');
 		clearUsernameCookie(res);
 
