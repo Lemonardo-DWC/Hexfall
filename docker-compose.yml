@@ -80,6 +80,9 @@ services:
       DISCORD_OAUTH_URL: ${DISCORD_OAUTH_URL}
       DISCORD_TOKEN_URL: ${DISCORD_TOKEN_URL}
       DISCORD_CURRENT_USER_URL: ${DISCORD_CURRENT_USER_URL}
+      UPLOAD_DIR: /home/app/uploads
+    volumes:
+      - upload_data:/home/app/uploads
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
@@ -89,6 +92,7 @@ services:
 
 volumes:
   hexfall_data:
+  upload_data:
   certs:
   vhost-d:
   html:

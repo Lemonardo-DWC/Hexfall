@@ -59,9 +59,12 @@ a local repository on the project VM has been set up: `~/hexfall-env/`
 it contains a `README.md` on where to include it for each described situation,
 and a `.env` file to copy to your local machine for local development
 
-### Backend
+### Project Structure
 
-There is a `README.md` in `/backend/src/` describing the project structure of the backend
+Structure and local dev notes for each app are in their respective directories
+
+- `backend/src/README.md`
+- `frontend/README.md`
 
 ### Overall Project Structure
 
@@ -69,68 +72,22 @@ There is a `README.md` in `/backend/src/` describing the project structure of th
 .
 ├── .dockerignore
 ├── .env
+├── .github
+│   └── workflows
+│       └── deploy.yml
+├── .gitignore
 ├── PROPOSAL.md
 ├── README.md
 ├── SSH_KEYS
 ├── docker-compose.yml
-├── backend
-│   ├── .dockerignore
-│   ├── Dockerfile
-│   └── src
-│       ├── README.md
-│       ├── app.mjs
-│       ├── db
-│       │   └── db.mjs
-│       ├── middleware
-│       │   └── auth
-│       │       └── credentials.mjs
-│       ├── package.json
-│       ├── pnpm-lock.yaml
-│       ├── pnpm-workspace.yaml
-│       ├── routers
-│       │   └── auth.mjs
-│       └── util
-│           ├── logger.mjs
-│           └── sessions.mjs
-├── frontend
-│   ├── dist
-│   │   ├── assets
-│   │   │   ├── index-8ZE7nB5g.js
-│   │   │   └── index-BtavkcrO.css
-│   │   ├── credits.html
-│   │   └── index.html
-│   ├── index.html
-│   ├── nginx.conf
-│   ├── package.json
-│   ├── pnpm-lock.yaml
-│   ├── public
-│   │   └── credits.html
-│   ├── src
-│   │   ├── api
-│   │   │   ├── auth.mjs
-│   │   │   └── request.mjs
-│   │   ├── auth.mjs
-│   │   ├── context
-│   │   │   └── userState.mjs
-│   │   ├── discord_oauth
-│   │   ├── hexmap.css
-│   │   ├── hexmap.mjs
-│   │   ├── leaderboard.css
-│   │   ├── leaderboard.mjs
-│   │   ├── main.mjs
-│   │   ├── profile.css
-│   │   ├── profile.mjs
-│   │   ├── style.css
-│   │   └── util
-│   │       ├── notifier.mjs
-│   │       ├── overlay.mjs
-│   │       └── userCookie.mjs
-│   └── vite.config.mjs
+├── backend/...           (see 'backend/src/README.md')
+├── frontend/...          (see 'backend/src/README.md')
 └── internal
     └── db
         ├── 01_schema.sql
         ├── 02_views.sql
         ├── 03_seed_modifiers.sql
+        ├── 04_connect_pg_simple.sql
         └── schema.md
 ```
 
@@ -154,71 +111,24 @@ A Discord bot (WIP) is available to be invited to servers for users to access th
 
 > Leaving deployment aside, explain how the app is built. Please describe the overall code design and be specific about the programming languages, framework, libraries and third-party api that you have used.
 
-Backend: nodejs, express, postgres
-Frontend: javascript, vite
+Backend is built with Node.js, Express, PostgreSQL. Libraries used are:
 
-Backend structure:
+- postgres
+- express-session
+- connect-pg-simple
+- bcrypt
+- express-validator
+- axios
+- dotenv
 
-```
-backend/
-├── Dockerfile
-├── .dockerignore
-└── src
-    ├── app.mjs --------------------- backend app entry point
-    ├── db      --------------------- database stuff for backend only; the 'internal' directory at project root holds the query scripts
-    │   └── db.mjs
-    ├── .env ------------------------ environment variables (needed for local dev only; root directory has a .env from which docker compose pulls environment variables from)
-    ├── middleware ------------------ middleware for validation, sanitization, etc. (kinda like ETL for request contents)
-    │   └── auth
-    │       └── credentials.mjs
-    ├── package.json ---------------- package.json
-    ├── pnpm-lock.yaml
-    ├── pnpm-workspace.yaml
-    ├── routers --------------------- routers for endpoints, to avoid cluttering app.mjs
-    │   └── auth.mjs
-    └── util ------------------------ utility files
-        ├── logger.mjs -------------- logging utilities (server-side diagnostics)
-        └── sessions.mjs ------------ session management utilities (for auth)
-```
+Frontend is built with JS, React, Vite. Libraries used are:
 
-frontend structure:
+- axios
+- react-router
 
-```
-frontend/
-├── dist ---------------------------- build files
-│   ├── assets
-│   │   ├── index-8ZE7nB5g.js
-│   │   └── index-BtavkcrO.css
-│   ├── credits.html
-│   └── index.html
-├── index.html ---------------------- vite entry point
-├── nginx.conf ---------------------- reverse proxy config
-├── package.json -------------------- package.json
-├── pnpm-lock.yaml
-├── public -------------------------- static files
-│   └── credits.html
-├── src ----------------------------- source files
-│   ├── api ------------------------- api files (network requests)
-│   │   ├── auth.mjs
-│   │   └── request.mjs
-│   ├── auth.mjs -------------------- auth ui controller
-│   ├── context --------------------- global app states
-│   │   └── userState.mjs
-│   ├── discord_oauth --------------- empty directory (why is it here lol)
-│   ├── hexmap.css
-│   ├── hexmap.mjs ------------------ hexmap ui controller
-│   ├── leaderboard.css
-│   ├── leaderboard.mjs ------------- leaderboard ui controller
-│   ├── main.mjs -------------------- app entry point (js)
-│   ├── profile.css
-│   ├── profile.mjs ----------------- profile ui controller
-│   ├── style.css ------------------- global stylesheet
-│   └── util ------------------------ utilities
-│       ├── notifier.mjs
-│       ├── overlay.mjs
-│       └── userCookie.mjs
-└── vite.config.mjs ----------------- vite configs
-```
+Third-party API:
+
+- Discord (OAuth2, Discord Bot)
 
 ## Deployment
 
@@ -229,6 +139,13 @@ to the appropriate app based on path (`/api` routes to backend; frontend otherwi
 and acme-companion for automatic certificate management; certificates are signed by Lets Encrypt.
 
 The course-provisioned VM is the host machine right now.
+
+CI pipeline:
+
+- PRs run a syntax check on the backend, and builds the frontend
+- Pushes to main run the same check and build, rsyncs the repo with the built frontend
+  to the VM, creates a symbolic link in the project root directory to the `.env` file stored in a
+  separate directory on the VM, and runs `docker compose up -d --build`
 
 ## Challenges
 
@@ -248,6 +165,7 @@ Le Xu:
 - Deployment setup (ci, reverse proxy, certificate manager)
 - Initial DB setup
 - End-to-End authentication (local authentication, OAuth, routes, middleware, frontend, backend)
+- User profile endpoints (reading/updating user profiles)
 - Backend Utilities
 - Frontend Utilities
 

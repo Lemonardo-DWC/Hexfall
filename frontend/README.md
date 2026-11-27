@@ -2,7 +2,7 @@
 
 ## Local Dev
 
-From root directory:
+From frontend root directory:
 
 ```bash
 npm run dev
