@@ -24,7 +24,7 @@ GameRouter.get('/today/', async (req, res) => {
 	try {
 		// today's game
 		const [game] = await HexfallDb`
-			select g.id, g.game_date, g.status, g.cutoff_at,
+			select g.id, g.game_date::text as game_date, g.status, g.cutoff_at,
 			       m.key as modifier_key, m.params as modifier_params
 			from games g
 			left join modifiers m on m.id = g.modifier_id

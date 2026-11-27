@@ -1,0 +1,11 @@
+# hexfall scheduled jobs | AI-assisted
+#
+# VM's clock is UTC
+#
+# install (replaces this user's whole crontab):   crontab ~/hexfall/internal/ops/crontab
+# check what's installed:                         crontab -l
+#
+# runs hourly: games are resolved at midnight (UTC). if the VM was down, the next run
+#              backfills; extra runs are ok since the job skips finished work
+
+0 * * * * cd ~/hexfall && flock -n /tmp/hexfall-resolve.lock docker compose run --rm -T backend node jobs/resolve.mjs >> ~/hexfall-cron.log 2>&1

@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "prod": "NODE_ENV=production node app.mjs",
-    "dev": "NODE_ENV=development nodemon app.mjs"
+    "dev": "NODE_ENV=development nodemon app.mjs",
+    "resolve": "node ./jobs/resolve.mjs"
   },
   "keywords": [],
   "author": "",
