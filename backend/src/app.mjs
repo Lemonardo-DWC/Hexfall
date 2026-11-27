@@ -12,6 +12,7 @@ import { logRequest } from './util/logger.mjs';
 
 import AuthRouter from './routers/auth.mjs';
 import ProfileRouter from './routers/profile.mjs';
+import GameRouter from './routers/game.mjs';
 
 //////////////////////////////////////////////////
 
@@ -49,6 +50,12 @@ app.use(session({
 // backend request logger for auditing
 app.use('/', logRequest);
 
+// custom namespace for passing data through middlewares to avoid collisions
+app.use('/', (req, res, next) => {
+	req.hexfall = {};
+	next();
+});
+
 /////////////////////////////////////////////////////////////////
 
 // authentication router
@@ -56,6 +63,9 @@ app.use('/api/auth/', AuthRouter);
 
 // profile router
 app.use('/api/profile/', ProfileRouter);
+
+// game router
+app.use('/api/game/', GameRouter);
 
 /////////////////////////////////////////////////////////////////
 

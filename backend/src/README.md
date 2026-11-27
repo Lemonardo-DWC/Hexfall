@@ -22,11 +22,13 @@ backend/
     │   └── db.mjs
     ├── .env ------------------------ environment variables (needed for local dev only; root directory has a .env from which docker compose pulls environment variables from)
     ├── middleware ------------------ middleware for validation, sanitization, etc. (kinda like ETL for request contents)
-    │   └── auth -------------------- authentication/authorization middleware
+    │   ├── auth -------------------- authentication/authorization middleware
     │   │   ├── credentials.mjs
     │   │   ├── session.mjs
     │   │   └── state.mjs
-    │   └── profile ----------------- profile actions middleware
+    │   ├── game -------------------- game actions middleware
+    │   │   └── move.mjs
+    │   └── profile ----------------- profile actions middleware
     │       ├── avatar.mjs
     │       └── fields.mjs
     ├── package.json ---------------- package.json
@@ -35,7 +37,8 @@ backend/
     ├── README.md ------------------- this readme
     ├── routers --------------------- routers for endpoints, to avoid cluttering app.mjs
     │   ├── auth.mjs
-    │   └── profile.mjs
+    │   ├── game.mjs
+    │   └── profile.mjs
     └── util ------------------------ utility files
         ├── db.mjs ------------------ contains objects to extract database rows into, for client use
         ├── files.mjs --------------- file operation wrappers
