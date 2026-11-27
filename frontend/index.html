@@ -1,117 +1,15 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hexfall</title>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Hexfall</title>
 
-    <link rel="stylesheet" href="/src/style.css">
-    <link rel="stylesheet" href="/src/hexmap.css">
-    <link rel="stylesheet" href="/src/leaderboard.css">
-    <link rel="stylesheet" href="/src/profile.css">
+	<script type='module' src='/src/main.jsx'></script>
+</head>
 
-    <script type="module" src="/src/main.mjs"></script>
-  </head>
-
-  <body>
-    <header>
-      <button id="menu-button">Menu</button>
-      <h1>Hexfall</h1>
-	<div id="auth-state-area">
-	  <div id="auth-state-text" hidden></div>
-        <button id="auth-state-button">Log In / Register</button>
-	</div>
-    </header>
-
-    <nav id="menu" hidden>
-      <button id="game-link">Game</button>
-      <button id="leaderboard-link">Leaderboard</button>
-      <button id="profile-link">Profile</button>
-      <button id="history-link">Result History</button>
-    </nav>
-
-    <main>
-      <!-- Game Page -->
-      <section id="game">
-
-        <aside>
-          <section>
-            <h2>Game Rules</h2>
-            <p>Occupy a hex: +1000 points</p>
-            <p>Attack other players to earn points.</p>
-            <p>Avoid attacks to keep your points.</p>
-            <p>Pacifists may earn a bonus.</p>
-            <p>...</p>
-          </section>
-
-          <section id="modifier">
-            <h2>Today's Modifier</h2>
-            <p>To be announced</p>
-          </section>
-        </aside>
-
-        <div id="game-content">
-          <h2 id="instruction">Select a hex to occupy.</h2>
-
-          <div id="hex-map"></div>
-
-          <div id="controls">
-            <button id="change-occupy" disabled>Change Occupy</button>
-            <button id="skip-attack" disabled>Skip Attack</button>
-            <button id="submit-move" disabled>Submit</button>
-          </div>
-
-          <p id="message"></p>
-        </div>
-
-      </section>
-
-      <!-- Leaderboard Page -->
-      <section id="leaderboard" hidden>
-        <h2>Weekly Leaderboard</h2>
-
-        <table>
-          <thead>
-            <tr>
-              <th>Rank</th>
-              <th>Player</th>
-              <th>Points</th>
-            </tr>
-          </thead>
-          <tbody id="leaderboard-body"></tbody>
-        </table>
-      </section>
-
-      <!-- Profile Page -->
-      <section id="profile" hidden>
-        <h2>Profile</h2>
-
-        <div id="profile-info">
-          <h3 id="profile-username"></h3>
-          <p id="profile-level"></p>
-          <p id="profile-status"></p>
-        </div>
-
-        <div id="profile-about">
-          <h3>About Me</h3>
-          <p id="profile-bio"></p>
-        </div>
-
-        <div id="profile-stats">
-          <h3>Game Statistics</h3>
-          <p id="profile-games"></p>
-          <p id="profile-wins"></p>
-          <p id="profile-points"></p>
-        </div>
-      </section>
-
-    </main>
-
-    <footer>
-      <a href='./credits.html'>
-        credits
-      </a>
-    </footer>
-  </body>
-
+<body>
+	<!-- app mounting point -->
+	<div id='root'></div>
+</body>
 </html>

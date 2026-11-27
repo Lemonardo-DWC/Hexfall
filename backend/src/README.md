@@ -1,5 +1,17 @@
 # Backend Structure
 
+## Local Dev
+
+From backend root directory:
+
+```bash
+npm run dev
+```
+
+backend app is served on `localhost:3000`
+
+## Current Structure
+
 ```
 backend/
 ├── Dockerfile
@@ -22,13 +34,3 @@ backend/
         ├── logger.mjs -------------- logging utilities (server-side diagnostics)
         └── sessions.mjs ------------ session management utilities (for auth)
 ```
-
-## Local Dev
-
-From backend root directory:
-
-```bash
-pn run dev
-```
-
-backend app is served on `localhost:3000`

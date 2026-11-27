@@ -22,3 +22,7 @@ export function loginWithOauthDiscord() {
 export function registerWithOauthDiscord(username, onSuccess, onFail) {
 	return makeRequest(() => axios.post('/api/auth/register/discord/oauth/', { username }), onSuccess, onFail);
 }
+
+export function getSession(onSuccess, onFail) {
+	return makeRequest(() => axios.get('/api/auth/session/'), onSuccess, onFail);
+}

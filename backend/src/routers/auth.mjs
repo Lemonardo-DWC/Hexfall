@@ -5,14 +5,23 @@
 
 import 'dotenv/config';
 import express from 'express';
-import session from 'express-session';
 import { compare, hash } from 'bcrypt';
 import axios from 'axios';
+import { randomBytes } from 'node:crypto';
 
 import HexfallDb, { PG_UNIQUE_VIOLATION } from '#root/db/db.mjs';
 import { logError } from '#root/util/logger.mjs';
-import { startSession, endSession } from '#root/util/sessions.mjs';
+import { addQueryParam } from '#root/util/url.mjs';
+
+import {
+	startSession,
+	endSession,
+	setUsernameCookie,
+	clearUsernameCookie,
+} from '#root/util/sessions.mjs';
+
 import validateCredentials from '#root/middleware/auth/credentials.mjs';
+import checkState from '#root/middleware/auth/state.mjs';
 
 const AuthRouter = express.Router();
 
@@ -89,16 +98,35 @@ AuthRouter.delete('/logout/', async (req, res) => {
 });
 
 // user inputs: NONE
-AuthRouter.get('/init_oauth/discord/', async (req, res) => {
+AuthRouter.get('/init_oauth/discord/', (req, res) => {
+	// see this link for detailed explaination:
+	// https://docs.discord.com/developers/topics/oauth2#state-and-security
 
-	return res.redirect(process.env.DISCORD_OAUTH_URL);
+	// generate cryptographically secure nonce to use as state
+	// and store it in session memory
+	const state = randomBytes(32).toString('hex');
+	req.session.oauthState = state;
+
+	// attach state to query parameters
+	const redirectURL = addQueryParam(process.env.DISCORD_OAUTH_URL, 'state', state);
+
+	// save the session before redirecting
+	req.session.save((err) => {
+		if (err) {
+			logError('failed to initiate oauth flow', err);
+			return res.status(500).json('failed to initiate oauth flow');
+		}
+
+		return res.redirect(redirectURL);
+	});
 });
 
 // user input: code
 //     - safe to use without validation since we only use this through discord's api
 //
-// discord oauth redirect; TODO: implement use of state parameter for security
-AuthRouter.get('/redirect/discord/oauth/', async (req, res) => {
+// IMPORTANT: need to check the 'state' query parameter against the state stored
+//            in session memory
+AuthRouter.get('/redirect/discord/oauth/', checkState, async (req, res) => {
 	const { code, error } = req.query;
 
 	if (!code || error) {
@@ -148,7 +176,7 @@ AuthRouter.get('/redirect/discord/oauth/', async (req, res) => {
 		`;
 
 		// user is not registered, store user in session memory, and redirect user to
-		// page for them to set a username and register
+		// page main page with a query parameter indicating a pending username registration
 		if (!discordUser) {
 			req.session.discordUser = { id: user.id };
 			return res.redirect(`${process.env.FRONTEND_URL}/?discord_register=1`);
@@ -198,6 +226,20 @@ AuthRouter.post('/register/discord/oauth/', validateCredentials({ isOauth: true 
 		logError('failed to create user account', err);
 		return res.status(500).json('failed to create user account');
 	}
+});
+
+// user input: NONE
+AuthRouter.get('/session/', async (req, res) => {
+
+	// no session, user is not logged in
+	if(!req.session || !req.session.username) {
+		clearUsernameCookie(res);
+		return res.status(401).json('user is not logged in');
+	}
+
+	// session exists, ensure the cookie is attached
+	setUsernameCookie(res, req.session.username);
+	return res.json({ userId: req.session.userId, username: req.session.username });
 });
 
 export default AuthRouter;
