@@ -6,6 +6,7 @@
 // AI-assisted
 
 import express from 'express';
+import { matchedData } from 'express-validator';
 
 import HexfallDb from '#root/db/db.mjs';
 import { logError } from '#root/util/logger.mjs';
@@ -58,7 +59,7 @@ ViewRouter.get('/stats/:userId/', validateUserId, async (req, res) => {
 ViewRouter.get('/leaderboard/', validatePage, async (req, res) => {
 
 	// fallback to page one
-	const page = req.query.page ?? 1;
+	const { page = 1 } = matchedData(req);
 
 	try {
 		// always selecting one extra row to determine if another page follows

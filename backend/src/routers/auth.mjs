@@ -44,13 +44,18 @@ AuthRouter.post('/register/', validateCredentials({ isOauth: false }), async (re
 		`;
 
 		// start session
-		startSession(req, res, user);
+		await startSession(req, res, user);
 
 		return res.status(201).json(`account created for ${username}, you have been automatically logged in`);
 
 	} catch (err) {
 		if (err.code == PG_UNIQUE_VIOLATION) {
 			return res.status(409).json(`user already exists`);
+		}
+
+		if (err.isSessionError) {
+			logError('account created but failed to start user session', err);
+			return res.status(500).json('account created but failed to start user session');
 		}
 
 		logError('failed to create user account', err);
@@ -81,7 +86,7 @@ AuthRouter.post('/login/', validateCredentials({ isOauth: false }), async (req, 
 			return res.status(401).json('access denied');
 
 		// start session
-		startSession(req, res, user);
+		await startSession(req, res, user);
 
 		return res.json(`logged in as user: ${username}`);
 
@@ -183,12 +188,17 @@ AuthRouter.get('/redirect/discord/oauth/', checkState, async (req, res) => {
 		}
 
 		// user is registered, start session
-		startSession(req, res, discordUser);
+		await startSession(req, res, discordUser);
 
 		// redirect user to main page
 		return res.redirect(`${process.env.FRONTEND_URL}/`);
 
 	} catch (err) {
+		if (err.isSessionError) {
+			logError('failed to start user session', err);
+			return res.status(500).json('failed to start user session');
+		}
+
 		logError('failed to verify with discord oauth', err);
 		return res.status(500).json('failed to verify with discord oauth');
 	}
@@ -214,13 +224,18 @@ AuthRouter.post('/register/discord/oauth/', validateCredentials({ isOauth: true 
 		`;
 
 		// start session
-		startSession(req, res, user);
+		await startSession(req, res, user);
 
 		return res.status(201).json(`account created for ${username}, you have been automatically logged in`);
 
 	} catch (err) {
 		if (err.code == PG_UNIQUE_VIOLATION) {
 			return res.status(409).json(`user already exists`);
+		}
+
+		if (err.isSessionError) {
+			logError('account created but failed to start user session', err);
+			return res.status(500).json('account created but failed to start user session');
 		}
 
 		logError('failed to create user account', err);
