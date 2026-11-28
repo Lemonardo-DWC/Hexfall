@@ -13,6 +13,7 @@ import { logRequest } from './util/logger.mjs';
 import AuthRouter from './routers/auth.mjs';
 import ProfileRouter from './routers/profile.mjs';
 import GameRouter from './routers/game.mjs';
+import ViewRouter from './routers/views.mjs';
 
 //////////////////////////////////////////////////
 
@@ -66,6 +67,9 @@ app.use('/api/profile/', ProfileRouter);
 
 // game router
 app.use('/api/game/', GameRouter);
+
+// view router
+app.use('/api/views/', ViewRouter);
 
 /////////////////////////////////////////////////////////////////
 

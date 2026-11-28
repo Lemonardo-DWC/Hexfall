@@ -38,3 +38,40 @@ export function toCurrentGame(game, move) {
 		move:      move ? toMove(move) : null,
 	};
 }
+
+// extracts career stats of a player into object for client to use
+//
+// IMPORTANT: the weekly scores and the percentile are null until the player has
+//            finished at least one week; user_percentile is based on players who
+//            have finished at least one week
+export function toUserStats(stats) {
+	return {
+		user_id:                 stats.user_id,
+		career_attacks_landed:   stats.career_attacks_landed,
+		career_attacks_received: stats.career_attacks_received,
+		career_games_played:     stats.career_games_played,
+		top_1_finishes:          stats.top_1_finishes,
+		top_50_finishes:         stats.top_50_finishes,
+		top_150_finishes:        stats.top_150_finishes,
+		top_500_finishes:        stats.top_500_finishes,
+		average_weekly_score:    stats.average_weekly_score,
+		highest_weekly_score:    stats.highest_weekly_score,
+		lowest_weekly_score:     stats.lowest_weekly_score,
+		percentile:              stats.percentile,
+	};
+}
+
+// extracts a leaderboard standing into object for client to use
+//
+// IMPORTANT: final_rank is null until weekly resolution; rank is the
+//            live standing (ties share the same rank; no tiebreaker system)
+export function toLeaderboardEntry(entry) {
+	return {
+		user_id:      entry.user_id,
+		username:     entry.username,
+		total_points: entry.total_points,
+		games_played: entry.games_played,
+		rank:         entry.rank,
+		final_rank:   entry.final_rank,
+	};
+}
