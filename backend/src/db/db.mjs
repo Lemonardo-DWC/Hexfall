@@ -1,10 +1,13 @@
 // database stuff
+//
+// AI-assisted: error codes
 
 import 'dotenv/config';
 import postgres from 'postgres';
 
 // postgres error codes
 export const PG_UNIQUE_VIOLATION = '23505';
+export const PG_CHECK_VIOLATION  = '23514';
 
 // database
 const HexfallDb = postgres({
