@@ -10,6 +10,14 @@ npm run dev
 
 backend app is served on `localhost:3000`
 
+the scheduled resolution job is ran separately, and is safe to run any number of times:
+
+```bash
+npm run resolve
+```
+
+in production, cron runs the same job every hour; see `internal/ops/crontab`
+
 ## Current Structure
 
 ```
@@ -21,6 +29,10 @@ backend/
     ├── db      --------------------- database stuff for backend only; the 'internal' directory at project root holds the query scripts
     │   └── db.mjs
     ├── .env ------------------------ environment variables (needed for local dev only; root directory has a .env from which docker compose pulls environment variables from)
+    ├── game ------------------------ game rules; pure functions, no database access
+    │   └── scoring.mjs ------------- scores one game's moves into per-player results
+    ├── jobs ------------------------ scripts to run on a schedule outside of the app
+    │   └── resolve.mjs ------------- resolves overdue games, freezes finished weeks, creates upcoming games
     ├── middleware ------------------ middleware for validation, sanitization, etc. (kinda like ETL for request contents)
     │   ├── auth -------------------- authentication/authorization middleware
     │   │   ├── credentials.mjs
