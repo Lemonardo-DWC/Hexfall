@@ -38,6 +38,7 @@ FRONTEND_URL="http://localhost:5173"
 BACKEND_URL="http://localhost:3000"
 
 DISCORD_OAUTH_URL="https://discord.com/oauth2/authorize?client_id=1570597951154421913&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fapi%2Fauth%2Fredirect%2Fdiscord%2Foauth&scope=identify&prompt=consent"
+DISCORD_BIND_URL="https://discord.com/oauth2/authorize?client_id=1570597951154421913&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fapi%2Fauth%2Fredirect%2Fdiscord%2Fbind_account&scope=identify&prompt=consent"
 ```
 
 and this for production:
@@ -47,6 +48,7 @@ FRONTEND_URL="https://cscc09f26-project-group-3.amazingcloud.space"
 BACKEND_URL="https://cscc09f26-project-group-3.amazingcloud.space"
 
 DISCORD_OAUTH_URL="https://discord.com/oauth2/authorize?client_id=1570597951154421913&response_type=code&redirect_uri=https%3A%2F%2Fcscc09f26-project-group-3.amazingcloud.space%2Fapi%2Fauth%2Fredirect%2Fdiscord%2Foauth&scope=identify&prompt=consent"
+DISCORD_BIND_URL="https://discord.com/oauth2/authorize?client_id=1570597951154421913&response_type=code&redirect_uri=https%3A%2F%2Fcscc09f26-project-group-3.amazingcloud.space%2Fapi%2Fauth%2Fredirect%2Fdiscord%2Fbind_account&scope=identify&prompt=consent"
 ```
 
 ### Environment Variables

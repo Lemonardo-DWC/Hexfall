@@ -18,7 +18,7 @@ import { AVATAR_DIR } from '#root/util/paths.mjs';
 import { deleteFile } from '#root/util/files.mjs';
 import { toUserProfile } from '#root/util/db.mjs';
 
-import requireSession from '#root/middleware/auth/session.mjs';
+import { requireSession } from '#root/middleware/auth/session.mjs';
 import uploadAvatar from '#root/middleware/profile/avatar.mjs';
 import { validateUserId, validateProfileFields } from '#root/middleware/profile/fields.mjs';
 

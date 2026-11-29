@@ -86,8 +86,9 @@ calls that may fail, and are logged server-side.
 | POST | `/login/` | `{ username, password }` | `200` message | `400`, `401` |
 | DELETE | `/logout/` | none | `200` message | |
 | GET | `/session/` | none | `200 { userId, username }` | `401` |
-| GET | `/init_oauth/discord/` | none | `302` to discord | |
+| GET | `/init_oauth/discord/:action/` | `:action` `oauth` or `bind_account` | `302` to discord | `400` |
 | GET | `/redirect/discord/oauth/` | `?code`, `?state` | `302` to frontend | |
+| GET | `/redirect/discord/bind_account/` | `?code`, `?state` | `302` to frontend | |
 | POST | `/register/discord/oauth/` | `{ username }` | `201` message, logged in | `400`, `409` |
 
 `username` is trimmed alphanumeric string, 3 to 32 characters; `password` is 8 or more characters.
@@ -96,6 +97,11 @@ Logging in sets an httpOnly session cookie in addition to a readable `username` 
 frontend. Discord redirects users to `/redirect/discord/oauth/`, clients dont access this
 endpoint directly; if the discord account has no user yet, the redirect right after contains
 the query string `?discord_register=1`, which the frontend finishes through `/register/discord/oauth/`.
+
+`:action` indicates which flow to start: `oauth` to log in or register with discord,
+`bind_account` to attach a discord account to the logged in user. Both end on their own
+redirect endpoint above. Binding reports its outcome back to the frontend as
+`?discord_bind=`, which is one of `success`, `already_bound`, `taken`, or `not_logged_in`.
 
 ### Profile (`/api/profile/`)
 

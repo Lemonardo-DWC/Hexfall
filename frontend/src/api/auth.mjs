@@ -16,7 +16,7 @@ export function logout(onSuccess, onFail) {
 
 // OAuth needs a full page navigation to discord.com and back, so this can't be an axios request
 export function loginWithOauthDiscord() {
-	window.location.href = '/api/auth/init_oauth/discord/';
+	window.location.href = '/api/auth/init_oauth/discord/oauth/';
 }
 
 export function registerWithOauthDiscord(username, onSuccess, onFail) {

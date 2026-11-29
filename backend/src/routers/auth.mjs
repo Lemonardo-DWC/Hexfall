@@ -6,7 +6,6 @@
 import 'dotenv/config';
 import express from 'express';
 import { compare, hash } from 'bcrypt';
-import axios from 'axios';
 import { randomBytes } from 'node:crypto';
 
 import HexfallDb, { PG_UNIQUE_VIOLATION } from '#root/db/db.mjs';
@@ -22,10 +21,17 @@ import {
 
 import validateCredentials from '#root/middleware/auth/credentials.mjs';
 import checkState from '#root/middleware/auth/state.mjs';
+import { requireSessionRedirect } from '#root/middleware/auth/session.mjs';
+import { loadDiscordUser, processAction} from '#root/middleware/auth/discord.mjs';
 
 const AuthRouter = express.Router();
 
 const SALT_ROUNDS = 10;
+
+// IMPORTANT: these constants must be identical to DISCORD_OAUTH_URL
+//            and DISCORD_BIND_URL, respectively
+const DISCORD_OAUTH_REDIRECT = `${process.env.BACKEND_URL}/api/auth/redirect/discord/oauth`;
+const DISCORD_BIND_REDIRECT  = `${process.env.BACKEND_URL}/api/auth/redirect/discord/bind_account`;
 
 // user inputs: username, password
 AuthRouter.post('/register/', validateCredentials({ isOauth: false }), async (req, res) => {
@@ -102,9 +108,10 @@ AuthRouter.delete('/logout/', (req, res) => {
 	endSession(req, res);
 });
 
-// user inputs: NONE
-AuthRouter.get('/init_oauth/discord/', (req, res) => {
-	// see this link for detailed explaination:
+// user inputs: action
+AuthRouter.get('/init_oauth/discord/:action/', processAction, (req, res) => {
+
+	// see this link for detailed explaination regarding 'state':
 	// https://docs.discord.com/developers/topics/oauth2#state-and-security
 
 	// generate cryptographically secure nonce to use as state
@@ -112,8 +119,8 @@ AuthRouter.get('/init_oauth/discord/', (req, res) => {
 	const state = randomBytes(32).toString('hex');
 	req.session.oauthState = state;
 
-	// attach state to query parameters
-	const redirectURL = addQueryParam(process.env.DISCORD_OAUTH_URL, 'state', state);
+	// attach state query parameter to redirect url
+	const redirectURL = addQueryParam(req.hexfall.redirectUrl, 'state', state);
 
 	// save the session before redirecting
 	req.session.save((err) => {
@@ -131,47 +138,11 @@ AuthRouter.get('/init_oauth/discord/', (req, res) => {
 //
 // IMPORTANT: need to check the 'state' query parameter against the state stored
 //            in session memory
-AuthRouter.get('/redirect/discord/oauth/', checkState, async (req, res) => {
-	const { code, error } = req.query;
-
-	if (!code || error) {
-		return res.redirect(`${process.env.FRONTEND_URL}/`);
-	}
+AuthRouter.get('/redirect/discord/oauth/', checkState, loadDiscordUser(DISCORD_OAUTH_REDIRECT), async (req, res) => {
 
 	try {
-		// exchange req.query.code for user access token to make requests
-		// on user's behalf; the token is needed to fetch their discord id
-		const data = {
-			client_id:     process.env.DISCORD_CLIENT_ID,
-			client_secret: process.env.DISCORD_CLIENT_SECRET,
-			grant_type: 'authorization_code',
-			code: code,
-			redirect_uri: `${process.env.BACKEND_URL}/api/auth/redirect/discord/oauth`,
-		};
-
-		/* response structure:
-		{
-			"access_token": "6qrZcUqja7812RVdnEKjpzOL4CvHBFG",
-			"token_type": "Bearer",
-			"expires_in": 604800,
-			"refresh_token": "D43f5y0ahjqew82jZ4NViEr2YafMKhue",
-			"scope": "identify"
-		}
-		*/
-		const tokenResponse = await axios.post(process.env.DISCORD_TOKEN_URL, data, {
-			headers: { 'content-type': 'application/x-www-form-urlencoded' },
-		});
-
-		// get user object, need its id to identify users using discord oauth
-
-		/* response structure:
-			https://docs.discord.com/developers/resources/user#user-object
-		*/
-		const userResponse = await axios.get(process.env.DISCORD_CURRENT_USER_URL, {
-			headers: { 'Authorization': `${tokenResponse.data.token_type} ${tokenResponse.data.access_token}` },
-		});
-
-		const user = userResponse.data;
+		// extract user attached to request by loadDiscordUser
+		const { user } = req.hexfall;
 
 		// check if user is registered
 		const [discordUser] = await HexfallDb`
@@ -181,10 +152,10 @@ AuthRouter.get('/redirect/discord/oauth/', checkState, async (req, res) => {
 		`;
 
 		// user is not registered, store user in session memory, and redirect user to
-		// page main page with a query parameter indicating a pending username registration
+		// main page with a query parameter indicating a pending username registration
 		if (!discordUser) {
 			req.session.discordUser = { id: user.id };
-			return res.redirect(`${process.env.FRONTEND_URL}/?discord_register=1`);
+			return res.redirect(addQueryParam(process.env.FRONTEND_URL, 'discord_register', 1));
 		}
 
 		// user is registered, start session
@@ -203,6 +174,54 @@ AuthRouter.get('/redirect/discord/oauth/', checkState, async (req, res) => {
 		return res.status(500).json('failed to verify with discord oauth');
 	}
 })
+
+// user input: code
+//     - safe to use without validation since we only use this through discord's api
+//
+// IMPORTANT: need to check the 'state' query parameter against the state stored
+//            in session memory
+//
+// IMPORTANT: user must have an authenticated session
+AuthRouter.get('/redirect/discord/bind_account/',
+	requireSessionRedirect(addQueryParam(process.env.FRONTEND_URL, 'discord_bind', 'not_logged_in')),
+	checkState, loadDiscordUser(DISCORD_BIND_REDIRECT), async (req, res) => {
+
+		try {
+			// find user in database
+			const [user] = await HexfallDb`
+				select discord_id
+				from users
+				where id = ${req.session.userId}
+			`;
+
+			// account deleted during session lifetime
+			if (!user) {
+				return res.redirect(addQueryParam(process.env.FRONTEND_URL, 'discord_bind', 'not_logged_in'));
+			}
+
+			// user already binded to a discord account
+			if (user.discord_id) {
+				return res.redirect(addQueryParam(process.env.FRONTEND_URL, 'discord_bind', 'already_bound'));
+			}
+
+			// bind user account to discord id
+			await HexfallDb`
+				update users set discord_id = ${req.hexfall.user.id}
+				where id = ${req.session.userId}
+			`;
+
+			return res.redirect(addQueryParam(process.env.FRONTEND_URL, 'discord_bind', 'success'));
+
+		} catch (err) {
+			// the discord account is bound to a different user
+			if (err.code == PG_UNIQUE_VIOLATION) {
+				return res.redirect(addQueryParam(process.env.FRONTEND_URL, 'discord_bind', 'taken'));
+			}
+
+			logError('failed to bind user to discord account', err);
+			return res.status(500).json('failed to bind user to discord account');
+		}
+});
 
 // user input: username
 AuthRouter.post('/register/discord/oauth/', validateCredentials({ isOauth: true }), async (req, res) => {
