@@ -60,18 +60,27 @@ button:disabled {
 
 /* overlays ------------------------------------------------------------ */
 
+/* z-index ranges:
+     normal ui                   - 999
+     message notifications  1000 - 1999
+     error notifications    2000 - 2999 */
+
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 999;
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: rgba(0, 0, 0, 0.5);
 }
 
+.overlay.message-overlay {
+  z-index: 1000;
+}
+
 .overlay.error-overlay {
-  z-index: 1001;
+  z-index: 2000;
 }
 
 .overlay .card {

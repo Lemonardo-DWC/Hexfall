@@ -85,7 +85,7 @@ calls that may fail, and are logged server-side.
 | POST | `/register/` | `{ username, password }` | `201` message, logged in | `400`, `409` |
 | POST | `/login/` | `{ username, password }` | `200` message | `400`, `401` |
 | DELETE | `/logout/` | none | `200` message | |
-| GET | `/session/` | none | `200 { userId, username }` | `401` |
+| GET | `/session/` | none | `200 { userId, username, discord_linked }` | `401` |
 | GET | `/init_oauth/discord/:action/` | `:action` `oauth` or `bind_account` | `302` to discord | `400` |
 | GET | `/redirect/discord/oauth/` | `?code`, `?state` | `302` to frontend | |
 | GET | `/redirect/discord/bind_account/` | `?code`, `?state` | `302` to frontend | |
@@ -119,6 +119,13 @@ Every route except the avatar file responds with the same object, where `status`
 
 ```
 { id, username, status, about_me, avatar_url, created_at }
+```
+
+The `/me/` routes add one field only the owner is allowed to see; the discord id
+itself is never sent:
+
+```
+{ ..., discord_linked }
 ```
 
 - writes always target the session user, none of them take a user id

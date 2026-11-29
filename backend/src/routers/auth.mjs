@@ -263,7 +263,7 @@ AuthRouter.post('/register/discord/oauth/', validateCredentials({ isOauth: true 
 });
 
 // user input: NONE
-AuthRouter.get('/session/', (req, res) => {
+AuthRouter.get('/session/', async (req, res) => {
 
 	// no session, user is not logged in
 	if(!req.session || !req.session.username) {
@@ -271,9 +271,32 @@ AuthRouter.get('/session/', (req, res) => {
 		return res.status(401).json('user is not logged in');
 	}
 
-	// session exists, ensure the cookie is attached
-	setUsernameCookie(res, req.session.username);
-	return res.json({ userId: req.session.userId, username: req.session.username });
+	try {
+		const [user] = await HexfallDb`
+			select discord_id
+			from users
+			where id = ${req.session.userId}
+		`;
+
+		// account deleted during session lifetime
+		if (!user) {
+			clearUsernameCookie(res);
+			return res.status(401).json('user is not logged in');
+		}
+
+		// session exists, ensure the cookie is attached
+		setUsernameCookie(res, req.session.username);
+
+		return res.json({
+			userId:         req.session.userId,
+			username:       req.session.username,
+			discord_linked: Boolean(user.discord_id),
+		});
+
+	} catch (err) {
+		logError('failed to fetch user session state', err);
+		return res.status(500).json('failed to fetch user session state');
+	}
 });
 
 export default AuthRouter;

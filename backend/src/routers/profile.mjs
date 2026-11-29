@@ -16,7 +16,7 @@ import HexfallDb from '#root/db/db.mjs';
 import { logError } from '#root/util/logger.mjs';
 import { AVATAR_DIR } from '#root/util/paths.mjs';
 import { deleteFile } from '#root/util/files.mjs';
-import { toUserProfile } from '#root/util/db.mjs';
+import { toUserProfile, toMyProfile } from '#root/util/db.mjs';
 
 import { requireSession } from '#root/middleware/auth/session.mjs';
 import uploadAvatar from '#root/middleware/profile/avatar.mjs';
@@ -33,14 +33,14 @@ ProfileRouter.get('/me/', requireSession, async (req, res) => {
 
 	try {
 		const [user] = await HexfallDb`
-			select id, username, status, about_me, avatar_path, created_at
+			select id, username, status, about_me, avatar_path, created_at, discord_id
 			from users
 			where id = ${req.session.userId}
 		`;
 
 		if (!user) return res.status(404).json('profile not found');
 
-		return res.json(toUserProfile(user));
+		return res.json(toMyProfile(user));
 
 	} catch (err) {
 		logError('failed to fetch current profile', err);
@@ -67,12 +67,12 @@ ProfileRouter.patch('/me/', requireSession, validateProfileFields, async (req, r
 				status   = coalesce(${status ?? null}, status),
 				about_me = coalesce(${about_me ?? null}, about_me)
 			where id = ${req.session.userId}
-			returning id, username, status, about_me, avatar_path, created_at
+			returning id, username, status, about_me, avatar_path, created_at, discord_id
 		`;
 
 		if (!user) return res.status(404).json('profile not found');
 
-		return res.json(toUserProfile(user));
+		return res.json(toMyProfile(user));
 
 	} catch (err) {
 		logError('failed to update profile', err);
@@ -106,13 +106,13 @@ ProfileRouter.put('/me/avatar/', requireSession, uploadAvatar, async (req, res) 
 		const [user] = await HexfallDb`
 			update users set avatar_path = ${req.file.filename}
 			where id = ${req.session.userId}
-			returning id, username, status, about_me, avatar_path, created_at
+			returning id, username, status, about_me, avatar_path, created_at, discord_id
 		`;
 
 		// delete replaced avatar file
 		await deleteFile(AVATAR_DIR, existing.avatar_path);
 
-		return res.json(toUserProfile(user));
+		return res.json(toMyProfile(user));
 
 	} catch (err) {
 		// clean up multer upload on error
@@ -139,12 +139,12 @@ ProfileRouter.delete('/me/avatar/', requireSession, async (req, res) => {
 		const [user] = await HexfallDb`
 			update users set avatar_path = null
 			where id = ${req.session.userId}
-			returning id, username, status, about_me, avatar_path, created_at
+			returning id, username, status, about_me, avatar_path, created_at, discord_id
 		`;
 
 		await deleteFile(AVATAR_DIR, existing.avatar_path);
 
-		return res.json(toUserProfile(user));
+		return res.json(toMyProfile(user));
 
 	} catch (err) {
 		logError('failed to remove avatar', err);
