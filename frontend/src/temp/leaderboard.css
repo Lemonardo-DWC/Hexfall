@@ -13,3 +13,11 @@ th, td {
   padding: 10px;
   text-align: center;
 }
+
+#leaderboard-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+}

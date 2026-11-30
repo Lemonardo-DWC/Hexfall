@@ -10,3 +10,53 @@
   padding: 20px;
   margin-bottom: 20px;
 }
+
+#profile-avatar {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+#avatar-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+#profile-about form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#profile-about input,
+#profile-about textarea {
+    padding: 8px;
+    font-size: 14px;
+}
+
+#profile-about textarea {
+    resize: vertical;
+}
+
+#profile-about button {
+    align-self: flex-start;
+}
+
+#profile-message {
+    font-weight: bold;
+}
+
+#avatar-input {
+    display: none;
+}
+
+#avatar-label {
+    display: inline-block;
+    cursor: pointer;
+}
+
+#profile-avatar:hover {
+    opacity: 0.7;
+}
