@@ -205,10 +205,16 @@ AuthRouter.get('/redirect/discord/bind_account/',
 			}
 
 			// bind user account to discord id
-			await HexfallDb`
+			const [bound] = await HexfallDb`
 				update users set discord_id = ${req.hexfall.user.id}
-				where id = ${req.session.userId}
+				where id = ${req.session.userId} and discord_id is null
+				returning id
 			`;
+
+			// user account was binded to a discord account in the time gap between the check and the update
+			if (!bound) {
+				return res.redirect(addQueryParam(process.env.FRONTEND_URL, 'discord_bind', 'already_bound'));
+			}
 
 			return res.redirect(addQueryParam(process.env.FRONTEND_URL, 'discord_bind', 'success'));
 
