@@ -63,3 +63,106 @@ backend/
         ├── timeFormatter.mjs ------- time formatting helpers
         └── url.mjs ----------------- url operation helpers
 ```
+
+## Endpoints
+
+> [!NOTE]
+> This section was written with the help of AI, check the code
+> if any unexpected behaviour comes up
+
+Endpoint inputs and outputs are json. Errors are a json string.
+
+Session endpoints respond with `401 "access denied"` if there is no
+logged in session.
+
+`500` responses are possible on any endpoint that has function
+calls that may fail, and are logged server-side.
+
+### Auth (`/api/auth/`)
+
+| method | path | input | success | errors |
+| --- | --- | --- | --- | --- |
+| POST | `/register/` | `{ username, password }` | `201` message, logged in | `400`, `409` |
+| POST | `/login/` | `{ username, password }` | `200` message | `400`, `401` |
+| DELETE | `/logout/` | none | `200` message | |
+| GET | `/session/` | none | `200 { userId, username }` | `401` |
+| GET | `/init_oauth/discord/` | none | `302` to discord | |
+| GET | `/redirect/discord/oauth/` | `?code`, `?state` | `302` to frontend | |
+| POST | `/register/discord/oauth/` | `{ username }` | `201` message, logged in | `400`, `409` |
+
+`username` is trimmed alphanumeric string, 3 to 32 characters; `password` is 8 or more characters.
+
+Logging in sets an httpOnly session cookie in addition to a readable `username` cookie for the
+frontend. Discord redirects users to `/redirect/discord/oauth/`, clients dont access this
+endpoint directly; if the discord account has no user yet, the redirect right after contains
+the query string `?discord_register=1`, which the frontend finishes through `/register/discord/oauth/`.
+
+### Profile (`/api/profile/`)
+
+| method | path | access | input | errors |
+| --- | --- | --- | --- | --- |
+| GET | `/me/` | session | none | `401`, `404` |
+| PATCH | `/me/` | session | `{ status?, about_me? }` | `400`, `401`, `404` |
+| PUT | `/me/avatar/` | session | multipart, field `avatar` | `400`, `401`, `404`, `413` |
+| DELETE | `/me/avatar/` | session | none | `401`, `404` |
+| GET | `/:userId/` | public | `:userId` uuid | `400`, `404` |
+| GET | `/:userId/avatar/` | public | `:userId` uuid | `400`, `404` |
+
+Every route except the avatar file responds with the same object, where `status`,
+`about_me` and `avatar_url` are null when unset:
+
+```
+{ id, username, status, about_me, avatar_url, created_at }
+```
+
+- writes always target the session user, none of them take a user id
+- `status` is at most 100 characters and `about_me` at most 500; an omitted field keeps
+  the current value, `""` clears it, and `400` when both are missing
+- avatar is one png, jpeg or webp up to 5MB, replacing and deleting the previous file
+- `GET /:userId/avatar/` serves the image itself with `Cache-Control: no-cache`
+
+### Game (`/api/game/`)
+
+| method | path | access | input | success | errors |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/today/` | public | none | `200` game | `404` |
+| PUT | `/today/move/` | session | `{ occupy_q, occupy_r, attack_q?, attack_r? }` | `201` first submit, `200` edit | `400`, `401`, `404`, `409` |
+
+```
+{ game_date, status, cutoff_at, modifier: { key, params }, submitted,
+  move: { occupy_q, occupy_r, attack_q, attack_r, submitted_at, updated_at } }
+```
+
+- `move` is the caller's own submission only, null without a session or before
+  submitting; users are unable to see moves of other players until a game is resolved
+- coordinates are integers on a radius 10 board: `|q|`, `|r|` and `|q + r|` all `<= 10`
+- both occupy coordinates are required
+- attack coordinates are optional, but both are required when attacking (cant only
+  specify one attack coordinate)
+    * if the attack coordinates are left out, the previously submitted attack is cleared
+- `409` once the game is past its cutoff or no longer open
+
+### Views (`/api/views/`)
+
+Endpoints over the derived views in `internal/db/02_views.sql`.
+
+| method | path | access | input | success | errors |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/stats/:userId/` | public | `:userId` uuid | `200` stats | `400`, `404` |
+| GET | `/leaderboard/` | public | `?page` int >= 1, default 1 | `200` page | `400` |
+
+```
+{ user_id, career_attacks_landed, career_attacks_received, career_games_played,
+  top_1_finishes, top_50_finishes, top_150_finishes, top_500_finishes,
+  average_weekly_score, highest_weekly_score, lowest_weekly_score, percentile }
+
+{ week_start, page, page_size, has_next,
+  entries: [{ user_id, username, total_points, games_played, rank, final_rank }] }
+```
+
+- career stats start at 0; the weekly scores and `percentile` are null until the
+  player has a week which the resolution job has finalized
+- `rank` is the standing of the current week and is shared on ties; `final_rank`
+  is null until the week is resolved
+- 50 standings per page; `week_start` is null before the week has results, or when
+  paged past the end
