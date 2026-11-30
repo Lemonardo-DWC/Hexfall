@@ -11,7 +11,7 @@ import HexfallDb, { PG_CHECK_VIOLATION } from '#root/db/db.mjs';
 import { logError } from '#root/util/logger.mjs';
 import { toMove, toCurrentGame } from '#root/util/db.mjs';
 
-import requireSession from '#root/middleware/auth/session.mjs';
+import { requireSession } from '#root/middleware/auth/session.mjs';
 import { checkSubmission, validateMove } from '#root/middleware/game/move.mjs';
 
 const GameRouter = express.Router();

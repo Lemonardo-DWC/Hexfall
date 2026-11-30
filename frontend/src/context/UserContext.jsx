@@ -12,10 +12,19 @@ export default function UserProvider({ children }) {
 	// username string
 	const [currentUser, setCurrentUser] = useState(() => parseUserCookie());
 
+	// indicates if the current user has binded a discord account
+	const [discordLinked, setDiscordLinked] = useState(null);
+
 	// update user auth state based on user session in backend
 	const updateAuthState = () => getSession(
-		(user) => setCurrentUser(user.username), // user session exists
-		() => setCurrentUser(null),              // user session doesn't exist
+		(user) => {                              // user session exists
+			setCurrentUser(user.username);
+			setDiscordLinked(user.discord_linked);
+		},
+		() => {                                  // user session doesn't exist
+			setCurrentUser(null);
+			setDiscordLinked(null);
+		},
 	);
 
 	// ensure user auth state is consistent with backend
@@ -24,13 +33,13 @@ export default function UserProvider({ children }) {
 	}, []);
 
 	return (
-	<UserContext value={{ currentUser, updateAuthState }}>
+	<UserContext value={{ currentUser, discordLinked, updateAuthState }}>
 		{children}
 	</UserContext>
 	);
 }
 
-// { currentUser, updateAuthState }
+// { currentUser, discordLinked, updateAuthState }
 export function useUser() {
 	return useContext(UserContext);
 }

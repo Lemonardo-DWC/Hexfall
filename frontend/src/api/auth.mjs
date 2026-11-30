@@ -16,7 +16,13 @@ export function logout(onSuccess, onFail) {
 
 // OAuth needs a full page navigation to discord.com and back, so this can't be an axios request
 export function loginWithOauthDiscord() {
-	window.location.href = '/api/auth/init_oauth/discord/';
+	window.location.href = '/api/auth/init_oauth/discord/oauth/';
+}
+
+// OAuth needs a full page navigation to discord.com and back, so this can't be an axios request;
+// the backend reports back outcome with the 'discord_bind' query parameter
+export function bindWithOauthDiscord() {
+	window.location.href = '/api/auth/init_oauth/discord/bind_account/';
 }
 
 export function registerWithOauthDiscord(username, onSuccess, onFail) {

@@ -12,6 +12,17 @@ export function toUserProfile(user) {
 	};
 }
 
+// extracts the session user's own profile into object for client to use
+//
+// IMPORTANT: adds fields only the owner is allowed to see; user only for
+//            '/me/' routes
+export function toMyProfile(user) {
+	return {
+		...toUserProfile(user),
+		discord_linked: Boolean(user.discord_id),
+	};
+}
+
 // extracts move data into object for client to use
 export function toMove(move) {
 	return {
