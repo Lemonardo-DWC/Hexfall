@@ -12,7 +12,7 @@
 import HexfallDb from '#root/db/db.mjs';
 import { logError } from '#root/util/logger.mjs';
 import formatTimeString from '#root/util/timeFormatter.mjs';
-import { scoreGame } from '#root/game/scoring.mjs';
+import { scoreGame, summarizeHexes } from '#root/game/scoring.mjs';
 
 // logger to audit when this job runs
 function log(msg) {
@@ -83,7 +83,7 @@ async function resolveOverdueGames() {
 					status            = 'resolved',
 					resolved_at       = now(),
 					participant_count = ${moves.length},
-					replay            = ${sql.json({ modifier, moves })}
+					replay            = ${sql.json({ modifier, hexes: summarizeHexes(moves, modifier) })}
 				where id = ${id}
 			`;
 
