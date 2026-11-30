@@ -5,6 +5,8 @@
 //
 // AI-assisted
 
+import { onBoard } from '#root/game/board.mjs';
+
 const OCCUPY_POINTS = 1000;
 const ATTACK_POINTS = 1000;        // scaled by percentage of participants a player hits
 const DAMAGE_POINTS = 1000;        // scaled by percentage of participants a player gets hit by
@@ -23,6 +25,51 @@ function hexesWithin(q, r, radius) {
 		}
 	}
 	return hexes;
+}
+
+// moves:    [{ user_id, occupy_q, occupy_r, attack_q, attack_r }]
+// modifier: { key, params } or null
+//
+// returns:  [{ q, r, occupants, attacks }] for every hex that was occupied or hit
+//                                          occupants and attacks are counts of
+//                                          player actions
+//
+// the per-hex replay summary, stored at resolution in place of the raw moves;
+// hex attack counts account for splash attacks
+export function summarizeHexes(moves, modifier) {
+
+	const splashRadius = modifier?.key === 'splash_attack' ? (modifier.params?.radius ?? 1) : 0;
+
+	// hex key -> counts of player actions
+	const hexes = new Map();
+
+	// internal incrementer function
+	function bump(key, field) {
+		const hex = hexes.get(key) ?? { occupants: 0, attacks: 0 };
+		hex[field] += 1;
+		hexes.set(key, hex);
+	}
+
+	// process each move
+	for (const move of moves) {
+		bump(hexKey(move.occupy_q, move.occupy_r), 'occupants');
+
+		// no attack; pacifist move
+		if (move.attack_q === null) continue;
+
+		// attack lands on its hex, and nearby hexes that are splashRadius hexes away
+		for (const key of hexesWithin(move.attack_q, move.attack_r, splashRadius)) {
+			bump(key, 'attacks');
+		}
+	}
+
+	return [...hexes]
+		.map(([key, counts]) => {
+			const [q, r] = key.split(',').map(Number);
+			return { q, r, ...counts };
+		})
+		// filter out hexes that are off the board (as a consequence of splash attacks)
+		.filter(({ q, r }) => onBoard(q, r));
 }
 
 // moves:    [{ user_id, occupy_q, occupy_r, attack_q, attack_r }]

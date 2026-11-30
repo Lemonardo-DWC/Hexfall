@@ -30,6 +30,7 @@ backend/
     │   └── db.mjs
     ├── .env ------------------------ environment variables (needed for local dev only; root directory has a .env from which docker compose pulls environment variables from)
     ├── game ------------------------ game rules; pure functions, no database access
+    │   ├── board.mjs --------------- board radius and bounds check
     │   └── scoring.mjs ------------- scores one game's moves into per-player results
     ├── jobs ------------------------ scripts to run on a schedule outside of the app
     │   └── resolve.mjs ------------- resolves overdue games, freezes finished weeks, creates upcoming games
@@ -39,7 +40,8 @@ backend/
     │   │   ├── session.mjs
     │   │   └── state.mjs
     │   ├── game -------------------- game actions middleware
-    │   │   └── move.mjs
+    │   │   ├── move.mjs
+    │   │   └── params.mjs
     │   ├── profile ----------------- profile actions middleware
     │   │   ├── avatar.mjs
     │   │   └── fields.mjs
@@ -140,6 +142,9 @@ itself is never sent:
 | --- | --- | --- | --- | --- | --- |
 | GET | `/today/` | public | none | `200` game | `404` |
 | PUT | `/today/move/` | session | `{ occupy_q, occupy_r, attack_q?, attack_r? }` | `201` first submit, `200` edit | `400`, `401`, `404`, `409` |
+| GET | `/archive/` | public | `?page` int >= 1, default 1 | `200` page | `400` |
+| GET | `/:gameId/` | public | `:gameId` int >= 1 | `200` game details | `400`, `404` |
+| GET | `/:gameId/myresult/` | session | `:gameId` int >= 1 | `200` result | `400`, `401`, `404` |
 
 ```
 { game_date, status, cutoff_at, modifier: { key, params }, submitted,
@@ -148,12 +153,46 @@ itself is never sent:
 
 - `move` is the caller's own submission only, null without a session or before
   submitting; users are unable to see moves of other players until a game is resolved
-- coordinates are integers on a radius 10 board: `|q|`, `|r|` and `|q + r|` all `<= 10`
+- coordinates are integers on a radius 10 board (`game/board.mjs`): `|q|`, `|r|` and
+  `|q + r|` all `<= 10`
 - both occupy coordinates are required
 - attack coordinates are optional, but both are required when attacking (cant only
   specify one attack coordinate)
     * if the attack coordinates are left out, the previously submitted attack is cleared
 - `409` once the game is past its cutoff or no longer open
+
+The game archive lists resolved games only, newest first, 20 per page:
+
+```
+{ page, page_size, has_next,
+  entries: [ { game_id, game_date, modifier, participant_count, resolved_at,
+               winner: { user_id, username, total_points }, my_total_points } ] }
+```
+
+- `my_total_points` is the caller's score for that game; null when they did not play
+  it, or when they aren't logged in
+- `winner` is a player who finished at `daily_rank` 1, null for a game nobody played;
+  ties share the rank, only one of them is shown
+
+Details of one game, includes replay summary and the top 50 standings:
+
+```
+{ game_id, game_date, status, modifier, participant_count, resolved_at,
+  hexes: [ { q, r, occupants, attacks } ],
+  standings: [ { user_id, username, total_points, daily_rank } ] }
+```
+
+- `hexes` is the per-hex replay summary, `attacks` counts splash hits,
+  and it is empty for a game that has not resolved
+- `standings` is empty until the game resolves
+
+`/:gameId/myresult/` is the user's own scoring breakdown for a game, `404` when they
+did not play it or it has not resolved:
+
+```
+{ players_hit, hits_received, pacifist_bonus,
+  attack_points, damage_points, bonus_points, total_points, daily_rank }
+```
 
 ### Views (`/api/views/`)
 

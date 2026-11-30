@@ -4,16 +4,7 @@ import { body, validationResult } from 'express-validator';
 
 import HexfallDb from '#root/db/db.mjs';
 import { logError } from '#root/util/logger.mjs';
-
-// IMPORTANT: must match hex_on_board() in internal/db/01_schema.sql
-const BOARD_RADIUS = 10;
-
-// check if axial coordinates (q, r) are on the board
-function onBoard(q, r) {
-	return Math.abs(q) <= BOARD_RADIUS
-		&& Math.abs(r) <= BOARD_RADIUS
-		&& Math.abs(q + r) <= BOARD_RADIUS;
-}
+import { BOARD_RADIUS, onBoard } from '#root/game/board.mjs';
 
 // check if the client left out the given coordinate
 function absent(coordinate) {

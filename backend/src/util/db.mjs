@@ -50,6 +50,67 @@ export function toCurrentGame(game, move) {
 	};
 }
 
+// extracts one game archive listing into object for client to use
+//
+// IMPORTANT: my_total_points is the requesting user's score for that game, and is
+//            null when they did not play it or have no session
+export function toArchiveEntry(game) {
+	return {
+		game_id:           game.game_id,
+		game_date:         game.game_date,
+		modifier:          game.modifier_key ? { key: game.modifier_key, params: game.modifier_params } : null,
+		participant_count: game.participant_count,
+		resolved_at:       game.resolved_at,
+		winner:            game.winner_id ? {
+			user_id:      game.winner_id,
+			username:     game.winner_username,
+			total_points: game.winner_points,
+		} : null,
+		my_total_points:   game.my_total_points ?? null,
+	};
+}
+
+// extracts one standing of a resolved game into object for client to use
+export function toStanding(standing) {
+	return {
+		user_id:      standing.user_id,
+		username:     standing.username,
+		total_points: standing.total_points,
+		daily_rank:   standing.daily_rank,
+	};
+}
+
+// extracts a resolved game's details into object for client to use
+//
+// IMPORTANT: hexes is the per-hex replay summary written at resolution; it holds no
+//            user ids, and is empty for a game that has not resolved yet
+export function toResolvedGame(game, standings) {
+	return {
+		game_id:           game.game_id,
+		game_date:         game.game_date,
+		status:            game.status,
+		modifier:          game.modifier_key ? { key: game.modifier_key, params: game.modifier_params } : null,
+		participant_count: game.participant_count,
+		resolved_at:       game.resolved_at,
+		hexes:             game.replay?.hexes ?? [],
+		standings:         standings.map(toStanding),
+	};
+}
+
+// extracts a player's result for one game into object for client to use
+export function toMyResult(result) {
+	return {
+		players_hit:    result.players_hit,
+		hits_received:  result.hits_received,
+		pacifist_bonus: result.pacifist_bonus,
+		attack_points:  result.attack_points,
+		damage_points:  result.damage_points,
+		bonus_points:   result.bonus_points,
+		total_points:   result.total_points,
+		daily_rank:     result.daily_rank,
+	};
+}
+
 // extracts career stats of a player into object for client to use
 //
 // IMPORTANT: the weekly scores and the percentile are null until the player has
