@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import HexMap from '@/component/HexMap.jsx';
 import { getTodayGame, submitGameMove } from '@/api/game.mjs';
 import { useUser } from '@/context/UserContext.jsx';
-import '@/temp/hexmap.css';
+import '@/styles/hexmap.css';
+import { useNotifier } from '@/context/NotifierContext.jsx';
 
 // Get the display name of the modifier
 function getModifierName(modifier) {
@@ -67,6 +68,9 @@ export default function Game() {
     const [game, setGame] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
+    // Notification system
+    const notifier = useNotifier();
 
     // Check whether the player can play
     let canPlay = false;
@@ -178,13 +182,13 @@ export default function Game() {
 
     // Submit or update today's move
     async function submitMove() {
-        if (canPlay === false || occupyHex === null){
+        if (canPlay === false || occupyHex === null) {
             return;
         }
 
         // Check the cutoff again before submitting
-        if (new Date(game.cutoff_at) <= new Date()){
-            setMessage("Today's game is closed.");
+        if (new Date(game.cutoff_at) <= new Date()) {
+            notifier.notifyError("Today's game is closed.");
             return;
         }
 
@@ -192,7 +196,7 @@ export default function Game() {
         const move = {occupy_q: occupyHex.q, occupy_r: occupyHex.r};
 
         // Attack is optional
-        if (attackHex !== null){
+        if (attackHex !== null) {
             move.attack_q = attackHex.q;
             move.attack_r = attackHex.r;
         }
@@ -203,16 +207,13 @@ export default function Game() {
         try {
             await submitGameMove(move);
             setSubmitted(true);
-            setMessage("Move saved successfully!");
-
+            notifier.notifyMessage("Move saved successfully!");
         } catch (err) {
-            setMessage(err.message);
-
+            notifier.notifyError(err.message);
         } finally {
             setSubmitting(false);
         }
     }
-
     // Game instructions
     let instruction;
 

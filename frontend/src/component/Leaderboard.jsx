@@ -1,7 +1,7 @@
 // Weekly leaderboard page
 import { useState, useEffect } from 'react';
 import { getLeaderboard } from '@/api/views.mjs';
-import '@/temp/leaderboard.css';
+import '@/styles/leaderboard.css';
 
 export default function Leaderboard() {
     // Leaderboard data
