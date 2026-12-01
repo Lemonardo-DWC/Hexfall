@@ -1,0 +1,36 @@
+/* Game replay */
+
+#replay-map {
+    width: 100%;
+    max-width: 600px;
+    margin: 10px auto;
+}
+
+.hex.replay-both {
+    fill: #9333ea;
+    stroke: #6b21a8;
+    stroke-width: 2;
+}
+
+#replay-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 10px 0;
+}
+
+#replay-hex-details {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin: 10px 0;
+}
+
+/* Game results overlay */
+
+.overlay .game-results-card {
+    max-width: 750px;
+    max-height: 85vh;
+    overflow-y: auto;
+}

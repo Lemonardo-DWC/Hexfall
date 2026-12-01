@@ -3,7 +3,8 @@ import { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext.jsx';
 import {getMyProfile, updateMyProfile, uploadAvatar, deleteAvatar} from '@/api/profile.mjs';
 import { getUserStats } from '@/api/views.mjs';
-import '@/temp/profile.css';
+import '@/styles/profile.css';
+import { useNotifier } from '@/context/NotifierContext.jsx';
 
 // Display N/A for unavailable statistics
 function displayStat(value) {
@@ -35,7 +36,9 @@ export default function Profile() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
     const [statsError, setStatsError] = useState("");
-    const [message, setMessage] = useState("");
+
+    // Notification system
+    const notifier = useNotifier();
 
     // Load profile and statistics
     useEffect(() => {
@@ -48,7 +51,6 @@ export default function Profile() {
             setAboutMe("");
             setError("");
             setStatsError("");
-            setMessage("");
 
             if (currentUser === null) {
                 setLoading(false);
@@ -112,43 +114,40 @@ export default function Profile() {
     async function saveProfile(event) {
         event.preventDefault();
 
-        if (saving === true || currentUser === null){
+        if (saving === true || currentUser === null) {
             return;
         }
 
         setSaving(true);
-        setMessage("");
 
         const changes = {status: status, about_me: aboutMe};
 
         try {
             const data = await updateMyProfile(changes);
             setProfile(data);
-            setMessage("Profile updated successfully!");
-
-        }catch (err) {
-            setMessage(err.message);
-        }finally {
+            notifier.notifyMessage("Profile updated successfully!");
+        } catch (err) {
+            notifier.notifyError(err.message);
+        } finally {
             setSaving(false);
         }
     }
 
-    // select an avatar / profile picture
+    // Select an avatar / profile picture
     async function selectAvatar(event) {
         const file = event.target.files[0];
-        setMessage("");
 
-        if (file === undefined || saving === true){
+        if (file === undefined || saving === true) {
             return;
         }
 
         if (file.type !== "image/png" && file.type !== "image/jpeg" && file.type !== "image/webp") {
-            setMessage("Please select a PNG, JPEG or WebP image.");
+            notifier.notifyError("Please select a PNG, JPEG or WebP image.");
             return;
         }
 
-        if (file.size > 5 * 1024 * 1024){
-            setMessage("Avatar must not exceed 5 MB.");
+        if (file.size > 5 * 1024 * 1024) {
+            notifier.notifyError("Avatar must not exceed 5 MB.");
             return;
         }
 
@@ -159,13 +158,13 @@ export default function Profile() {
 
             setProfile(data);
             setAvatarVersion(Date.now());
-            setMessage("Avatar uploaded successfully!");
+            notifier.notifyMessage("Avatar uploaded successfully!");
         } catch (err) {
-            setMessage(err.message);
+            notifier.notifyError(err.message);
         } finally {
             setSaving(false);
         }
-    }
+    }   
 
     // Remove the current avatar
     async function removeAvatar() {
@@ -174,18 +173,15 @@ export default function Profile() {
         }
 
         setSaving(true);
-        setMessage("");
 
         try {
             const data = await deleteAvatar();
 
             setProfile(data);
             setAvatarVersion(Date.now());
-            setMessage("Avatar removed successfully!");
-
+            notifier.notifyMessage("Avatar removed successfully!");
         } catch (err) {
-            setMessage(err.message);
-
+            notifier.notifyError(err.message);
         } finally {
             setSaving(false);
         }
@@ -276,8 +272,6 @@ export default function Profile() {
             </section>
 
             {saving && <p>Saving changes...</p>}
-
-            <p id="profile-message">{message}</p>
 
             {/* Player statistics */}
             <section id="profile-stats">

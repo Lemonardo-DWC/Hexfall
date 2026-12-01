@@ -11,3 +11,18 @@ async function makeRequest(requestFn, onSuccess, onFail) {
 }
 
 export default makeRequest;
+
+// Request wrapper for fetch
+export async function makeFetchRequest(requestFn, onSuccess, onFail) {
+    try {
+        const res = await requestFn();
+        const data = await res.json();
+
+        if (!res.ok){
+            throw new Error(data);
+        }
+        onSuccess(data);
+    } catch (err) {
+        onFail(err.message);
+    }
+}

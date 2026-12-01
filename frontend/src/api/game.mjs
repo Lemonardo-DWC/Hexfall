@@ -1,3 +1,4 @@
+import { makeFetchRequest } from "./request.mjs";
 // Game API requests
 
 // Get today's game
@@ -26,4 +27,25 @@ export async function submitGameMove(move) {
     }
 
     return await response.json();
+}
+
+// Get archived games
+export function getGameArchive(page, onSuccess, onFail) {
+    return makeFetchRequest(
+        () => fetch("/api/game/archive/?page=" + page), onSuccess, onFail
+    );
+}
+
+// Get the details of a game
+export function getGameDetails(gameId, onSuccess, onFail) {
+    return makeFetchRequest(
+        () => fetch("/api/game/" + gameId + "/"), onSuccess, onFail
+    );
+}
+
+// Get the current user's result for a game
+export function getMyGameResult(gameId, onSuccess, onFail) {
+    return makeFetchRequest(
+        () => fetch("/api/game/" + gameId + "/myresult/"), onSuccess, onFail
+    );
 }

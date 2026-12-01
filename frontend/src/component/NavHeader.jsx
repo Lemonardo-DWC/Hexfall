@@ -45,10 +45,7 @@ export default function NavHeader({ setCurrentPage }) {
 
                     <button
                         id="history-link"
-                        onClick={() => {
-                            alert("Result History is not available yet.");
-                            setMenuOpen(false);
-                        }}
+                        onClick={() => changePage('history')}
                     >
                         Result History
                     </button>
