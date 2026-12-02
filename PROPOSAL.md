@@ -35,20 +35,20 @@ results to a community server and answers stat queries.
 
 ### Beta
 
-- [ ] Local authentication and Discord OAuth
-- [ ] Interactive hex map: select a hex to occupy and a hex to attack, then submit
-- [ ] Daily resolution applying scoring rules and daily modifiers
-- [ ] Weekly leaderboard with automatic weekly reset
-- [ ] Basic profile page with game stats
-- [ ] CI/CD pipeline deploying `main` to the VM automatically
+- [x] Local authentication and Discord OAuth
+- [x] Interactive hex map: select a hex to occupy and a hex to attack, then submit
+- [x] Daily resolution applying scoring rules and daily modifiers
+- [x] Weekly leaderboard with automatic weekly reset
+- [x] Basic profile page with game stats
+- [x] CI/CD pipeline deploying `main` to the VM automatically
 
 ### Final
 
 - [ ] Animated daily results replay plus an archive of previous days
-- [ ] Profile customization (profile picture, status line, about me)
+- [x] Profile customization (profile picture, status line, about me)
 - [ ] Stat card generation and download as a PNG
 - [ ] Shareable profile links with generated preview images
-- [ ] Discord bot: daily results posts and slash commands (`/stats`, `/leaderboard`, `/me`)
+- [x] Discord bot: slash commands (`/stats`, `/leaderboard`, `/results`)
 - [ ] Live online user count and submitted-move counters
 - [ ] Localization (English and French), local-time display of the daily cutoff
 - [ ] Rate limiting on authentication, move submission, and uploads
