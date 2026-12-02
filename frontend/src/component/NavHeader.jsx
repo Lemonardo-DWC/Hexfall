@@ -49,6 +49,13 @@ export default function NavHeader({ setCurrentPage }) {
                     >
                         Result History
                     </button>
+
+			  <button
+			  	id="discord-app-install"
+				onClick={() => {window.open('https://discord.com/oauth2/authorize?client_id=1570597951154421913')}}
+			  >
+			  	Add to Discord
+			  </button>
                 </nav>
             )}
         </>
