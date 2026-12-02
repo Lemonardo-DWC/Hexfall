@@ -14,6 +14,7 @@ import AuthRouter from './routers/auth.mjs';
 import ProfileRouter from './routers/profile.mjs';
 import GameRouter from './routers/game.mjs';
 import ViewRouter from './routers/views.mjs';
+import DiscordRouter from './routers/discord.mjs';
 
 //////////////////////////////////////////////////
 
@@ -21,10 +22,14 @@ const PORT = 3000;
 const app = express();
 const pgSession = connectPgSimple(session);
 
+app.set("trust proxy", 2);
+
+// discord router
+app.use('/api/discord/', DiscordRouter);
+	// SPECIAL CASE: needs the raw body for signature checks
+
 app.use(express.json())
 app.use(express.urlencoded({ extended: false }));
-
-app.set("trust proxy", 2);
 
 app.use(session({
 	store: new pgSession({
