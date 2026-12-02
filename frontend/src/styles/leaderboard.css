@@ -1,23 +1,106 @@
+/* Leaderboard layout */
 #leaderboard {
-  flex: 1;
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 25px;
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
 }
 
-table {
-  margin: 20px auto;
-  border-collapse: collapse;
-  width: 80%;
+#leaderboard h2 {
+    margin-top: 0;
+    font-size: 28px;
+    color: #38bdf8;
 }
 
-th, td {
-  border: 1px solid #b8b6b6;
-  padding: 10px;
-  text-align: center;
+#leaderboard-week {
+    font-size: 14px;
+    color: #94a3b8;
 }
+
+/* Leaderboard table */
+#leaderboard table {
+    width: 100%;
+    margin: 25px auto;
+    border-collapse: collapse;
+}
+
+#leaderboard th {
+    padding: 14px;
+    background-color: #0f172a;
+    color: #94a3b8;
+    font-size: 14px;
+    text-align: center;
+    border-bottom: 1px solid #334155;
+}
+
+#leaderboard td {
+    padding: 16px;
+    color: #f1f5f9;
+    font-size: 15px;
+    text-align: center;
+    border-bottom: 1px solid #334155;
+}
+
+#leaderboard-body tr:hover {
+    background-color: #334155;
+}
+
+/* Rank colors */
+#leaderboard .rank-gold {
+    color: #fbbf24;
+    font-weight: bold;
+}
+
+#leaderboard .rank-silver {
+    color: #cbd5e1;
+    font-weight: bold;
+}
+
+#leaderboard .rank-bronze {
+    color: #cd7f32;
+    font-weight: bold;
+}
+
+#leaderboard .rank-normal {
+    color: #94a3b8;
+}
+
+/* Pagination controls */
 
 #leaderboard-controls {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 15px;
-    margin: 20px 0;
+    margin: 25px 0 0;
+}
+
+#leaderboard-controls span {
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+#leaderboard-controls button {
+    min-width: 90px;
+    padding: 9px 15px;
+    border-radius: 6px;
+}
+
+/* Player information */
+.leaderboard-player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+}
+
+/* Player avatar */
+.leaderboard-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #475569;
 }

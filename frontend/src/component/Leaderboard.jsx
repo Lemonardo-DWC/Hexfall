@@ -69,12 +69,29 @@ export default function Leaderboard() {
         }
     }
 
+    // Set different colors for the top three players
+    function getRankClass(rank) {
+        if (rank === 1) {
+            return "rank-gold";
+        }
+
+        if (rank === 2) {
+            return "rank-silver";
+        }
+
+        if (rank === 3) {
+            return "rank-bronze";
+        }
+
+        return "rank-normal";
+    }
+
     return (
         <section id="leaderboard">
             <h2>Weekly Leaderboard</h2>
 
             {weekStart !== null && loading === false && error === "" && (
-                <p>Week starting: {weekStart}</p>
+                <p id="leaderboard-week">Week starting: {weekStart}</p>
             )}
             {loading && <p>Loading leaderboard...</p>}
             {error !== "" && <p>{error}</p>}
@@ -96,8 +113,20 @@ export default function Leaderboard() {
                     <tbody id="leaderboard-body">
                         {players.map(player => (
                             <tr key={player.user_id}>
-                                <td>{player.rank}</td>
-                                <td>{player.username}</td>
+                                <td className={getRankClass(player.rank)}>#{player.rank}</td>
+                                <td>
+                                    <div className="leaderboard-player">
+                                        <img className="leaderboard-avatar" src={"/api/profile/" + player.user_id + "/avatar/"} alt="Player avatar"
+
+                                        onError={event => {
+                                            if (!event.target.src.endsWith("/images/default-avatar.png")) {
+                                                event.target.src = "/images/default-avatar.png";
+                                            }
+                                        }}/>
+
+                                        <span>{player.username}</span>
+                                    </div>
+                                </td>
                                 <td>{player.total_points}</td>
                                 <td>{player.games_played}</td>
                             </tr>

@@ -69,6 +69,8 @@ export default function Game() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    const [timeRemaining, setTimeRemaining] = useState("");
+
     // Notification system
     const notifier = useNotifier();
 
@@ -78,6 +80,14 @@ export default function Game() {
     if (currentUser !== null && game !== null && game.status === "open" &&
         new Date(game.cutoff_at) > new Date() && loading === false && submitting === false && error === "") {
         canPlay = true;
+    }
+
+    function formatTime(number) {
+        if (number < 10) {
+            return "0" + number;
+        }
+
+        return String(number);
     }
 
     // Load today's game and restore the saved move
@@ -135,6 +145,45 @@ export default function Game() {
         };
 
     }, [currentUser]);
+
+
+    // Update the countdown every second
+    useEffect(() => {
+        if (game === null) {
+            return;
+        }
+
+        function updateCountdown() {
+            const cutoff = new Date(game.cutoff_at).getTime();
+            const now = Date.now();
+            const remaining = cutoff - now;
+
+            if (remaining <= 0) {
+                setTimeRemaining("00:00:00");
+                return;
+            }
+
+            const totalSeconds = Math.floor(remaining / 1000);
+
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            setTimeRemaining(
+                formatTime(hours) + ":" +
+                formatTime(minutes) + ":" +
+                formatTime(seconds)
+            );
+        }
+
+        updateCountdown();
+
+        const timer = setInterval(updateCountdown, 1000);
+
+        return () => {
+            clearInterval(timer);
+        };
+    }, [game]);
 
     // Handle hex selection
     function handleHexClick(q, r) {
@@ -283,9 +332,30 @@ export default function Game() {
                     </div>
                 )}
 
+                {game !== null && game.status === "open" && (
+                    <div id="countdown">
+                        <p id="countdown-label">TIME REMAINING</p>
+                        <h2 id="countdown-time">{timeRemaining}</h2>
+                        <p id="countdown-description">Submit your move before the round ends.</p>
+                    </div>
+                )}
+
                 <h2 id="instruction">{instruction}</h2>
 
                 <HexMap occupyHex={occupyHex} attackHex={attackHex} handleHexClick={handleHexClick}/>
+
+                {/* Map legend */}
+                <div id="map-legend">
+                    <div className="legend-item">
+                        <span id="occupy-color"></span>
+                        <span>Occupy</span>
+                    </div>
+
+                    <div className="legend-item">
+                        <span id="attack-color"></span>
+                        <span>Attack</span>
+                    </div>
+                </div>
 
                 <div id="controls">
                     <button id="change-occupy" disabled={canPlay === false || occupyHex === null} onClick={changeOccupy}>
