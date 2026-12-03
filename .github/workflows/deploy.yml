@@ -5,6 +5,8 @@
 #   VM_USER         SSH user on the VM
 #   VM_SSH_KEY      private key for that user (its public key goes in ~/.ssh/authorized_keys on the VM)
 #   VM_KNOWN_HOSTS  output of `ssh-keyscan <VM_HOST>`, so the runner can verify the VM
+#
+# AI-assisted
 
 name: CI / Deploy
 
@@ -27,10 +29,20 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
+          cache-dependency-path: |
+            frontend/pnpm-lock.yaml
+            backend/src/pnpm-lock.yaml
 
       - name: Check backend syntax
         run: find backend/src -name '*.mjs' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check
+
+      - name: Install backend dependencies
+        working-directory: backend/src
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Run backend tests
+        working-directory: backend/src
+        run: node --test
 
       - name: Install frontend dependencies
         working-directory: frontend
