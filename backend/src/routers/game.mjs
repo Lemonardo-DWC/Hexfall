@@ -12,6 +12,7 @@ import { logError } from '#root/util/logger.mjs';
 import { toMove, toCurrentGame, toArchiveEntry, toResolvedGame, toMyResult } from '#root/util/db.mjs';
 
 import { requireSession } from '#root/middleware/auth/session.mjs';
+import { moveLimiter } from '#root/middleware/rateLimit.mjs';
 import { checkSubmission, validateMove } from '#root/middleware/game/move.mjs';
 import { validateGameId, validatePage } from '#root/middleware/game/params.mjs';
 
@@ -66,7 +67,7 @@ GameRouter.get('/today/', async (req, res) => {
 //
 // submits today's move, replacing a previous one entirely if it exists
 // no attack means a pacifist move and clears a previous attack
-GameRouter.put('/today/move/', requireSession, validateMove, checkSubmission, async (req, res) => {
+GameRouter.put('/today/move/', requireSession, moveLimiter, validateMove, checkSubmission, async (req, res) => {
 
 	const { occupy_q, occupy_r, attack_q, attack_r } = req.body;
 

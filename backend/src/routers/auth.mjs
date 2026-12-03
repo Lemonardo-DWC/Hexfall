@@ -11,6 +11,7 @@ import { randomBytes } from 'node:crypto';
 import HexfallDb, { PG_UNIQUE_VIOLATION } from '#root/db/db.mjs';
 import { logError } from '#root/util/logger.mjs';
 import { addQueryParam } from '#root/util/url.mjs';
+import { authLimiter } from '#root/middleware/rateLimit.mjs';
 
 import {
 	startSession,
@@ -34,7 +35,7 @@ const DISCORD_OAUTH_REDIRECT = `${process.env.BACKEND_URL}/api/auth/redirect/dis
 const DISCORD_BIND_REDIRECT  = `${process.env.BACKEND_URL}/api/auth/redirect/discord/bind_account`;
 
 // user inputs: username, password
-AuthRouter.post('/register/', validateCredentials({ isOauth: false }), async (req, res) => {
+AuthRouter.post('/register/', authLimiter, validateCredentials({ isOauth: false }), async (req, res) => {
 
 	const { username, password } = req.body;
 
@@ -70,7 +71,7 @@ AuthRouter.post('/register/', validateCredentials({ isOauth: false }), async (re
 });
 
 // user inputs: username, password
-AuthRouter.post('/login/', validateCredentials({ isOauth: false }), async (req, res) => {
+AuthRouter.post('/login/', authLimiter, validateCredentials({ isOauth: false }), async (req, res) => {
 
 	const { username, password } = req.body;
 
@@ -230,7 +231,7 @@ AuthRouter.get('/redirect/discord/bind_account/',
 });
 
 // user input: username
-AuthRouter.post('/register/discord/oauth/', validateCredentials({ isOauth: true }), async (req, res) => {
+AuthRouter.post('/register/discord/oauth/', authLimiter, validateCredentials({ isOauth: true }), async (req, res) => {
 
 	// check if user has discord registration process pending
 	// discordUser is only ever set from going through the discord redirect process
