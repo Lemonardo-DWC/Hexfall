@@ -1,4 +1,10 @@
-# Project Name
+# Hexfall
+
+> [!NOTE]
+> credits can be found [here](https://cscc09f26-project-group-3.amazingcloud.space/credits.html).
+> 
+> Apparently Docker recently rebranded and also changed their website... so some of the
+> references linking to Docker docs might be broken...
 
 ## Links
 
@@ -67,12 +73,6 @@ the bot wasn't present) **Example usage:** `/results`, `/stats @wumpus`. (Wumpus
 ## Development
 
 > Leaving deployment aside, explain how the app is built. Please describe the overall code design and be specific about the programming languages, framework, libraries and third-party api that you have used.
-
-> [!NOTE]
-> credits can be found [here](https://cscc09f26-project-group-3.amazingcloud.space/credits.html).
-> 
-> Apparently Docker recently rebranded and also changed their website... so some of the
-> references linking to Docker docs might be broken...
 
 ### Overall Project Structure:
 
@@ -187,6 +187,33 @@ Deploy:
 - cron job output is appended to `~/hexfall-cron.log`
 - the VM clock is UTC, which is when games cut off and resolve at
 - if the VM was down, the next hourly run backfills anything that was missed
+
+### Discord app
+
+Some of the Discord setup are in the Discord Developer Portal:
+
+- the app's 'Interactions Endpoint URL' points at
+  `https://cscc09f26-project-group-3.amazingcloud.space/api/discord/interactions/`.
+  Discord sends a signed `PING` request to this url when saving it, which the
+  signature middleware answers on its own. Discord also does automated, routine checks
+  against this endpoint for security, sometimes sending invalid signatures.
+- the OAuth2 redirect urls for logging in and for account binding are registered on the
+  portal, matching the `redirect_uri` values inside `DISCORD_OAUTH_URL` and `DISCORD_BIND_URL`
+
+Slash commands are registered by hand, as a single-use container on the VM:
+
+```bash
+docker compose run --rm -T backend npm run register-commands
+```
+
+> [!NOTE]
+> The slash commands registration script technically can be used on a local dev machine,
+> since it just needs to send an authenticated request to Discord's API. The backend
+> README talks about this
+
+The app's command set matches `backend/src/discord/commands.mjs` exactly, so
+deleting a command there removes it from Discord on the next run, and any new/modified
+commands are upserted.
 
 ### Backend logs
 
