@@ -18,6 +18,13 @@ npm run resolve
 
 in production, cron runs the same job every hour; see `internal/ops/crontab`
 
+registering the discord slash commands; the app's commands end up matching
+`discord/commands.mjs` exactly, so unlisted commands are removed:
+
+```bash
+npm run register-commands
+```
+
 ## Current Structure
 
 ```
@@ -29,6 +36,14 @@ backend/
     ├── db      --------------------- database stuff for backend only; the 'internal' directory at project root holds the query scripts
     │   └── db.mjs
     ├── .env ------------------------ environment variables (needed for local dev only; root directory has a .env from which docker compose pulls environment variables from)
+    ├── discord --------------------- discord bot; slash commands and command registration
+    │   ├── commandDispatcher.mjs --- routes an interaction to its command handler
+    │   ├── commandHelper.mjs ------- queues commands and registers them with discord
+    │   ├── commands ---------------- one file per slash command
+    │   │   ├── leaderboardCommand.mjs
+    │   │   ├── resultsCommand.mjs
+    │   │   └── statCommand.mjs
+    │   └── commands.mjs ------------ command definitions; register by running 'npm run register-commands'
     ├── game ------------------------ game rules; pure functions, no database access
     │   ├── board.mjs --------------- board radius and bounds check
     │   └── scoring.mjs ------------- scores one game's moves into per-player results
@@ -37,6 +52,7 @@ backend/
     ├── middleware ------------------ middleware for validation, sanitization, etc. (kinda like ETL for request contents)
     │   ├── auth -------------------- authentication/authorization middleware
     │   │   ├── credentials.mjs
+    │   │   ├── discord.mjs
     │   │   ├── session.mjs
     │   │   └── state.mjs
     │   ├── game -------------------- game actions middleware
@@ -53,11 +69,13 @@ backend/
     ├── README.md ------------------- this readme
     ├── routers --------------------- routers for endpoints, to avoid cluttering app.mjs
     │   ├── auth.mjs
+    │   ├── discord.mjs
     │   ├── game.mjs
     │   ├── profile.mjs
     │   └── views.mjs
     └── util ------------------------ utility files
         ├── db.mjs ------------------ contains objects to extract database rows into, for client use
+        ├── discord.mjs ------------- discord id lookup and interaction text formatting
         ├── files.mjs --------------- file operation wrappers
         ├── logger.mjs -------------- logging utilities (server-side diagnostics)
         ├── paths.mjs --------------- constants for directories, paths
@@ -66,7 +84,7 @@ backend/
         └── url.mjs ----------------- url operation helpers
 ```
 
-## Endpoints
+## Endpoints (INTENDED FOR DEVELOPMENT REFERENCE)
 
 > [!NOTE]
 > This section was written with the help of AI, check the code
@@ -218,3 +236,26 @@ Endpoints over the derived views in `internal/db/02_views.sql`.
   is null until the week is resolved
 - 50 standings per page; `week_start` is null before the week has results, or when
   paged past the end
+
+### Discord (`/api/discord/`)
+
+Called by discord, not by clients.
+
+| method | path | access | input | success | errors |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/interactions/` | signature | an interaction object | `200` interaction response | `400`, `401` |
+
+- requests are verified against `DISCORD_PUBLIC_KEY` by `verifyKeyMiddleware` from
+  `discord-interactions`, which rejects a bad or missing signature with `401` and
+  answers discord's `PING` checks on its own
+- **this router is mounted before `express.json()` in `app.mjs`**, because signature
+  verification needs the raw request body; everything after it is parsed as usual
+- an application command is handed to `discord/commandDispatcher.mjs`, which routes on
+  the command name and answers an unknown name, or a handler that threw, with an
+  ephemeral message. Any other interaction type is `400`
+- the commands are `/leaderboard` (this week's top 50, plus the caller's standing),
+  `/stats` (a player's profile and career stats, the caller's if no user is given), and
+  `/results` (the latest resolved game, plus the caller's result)
+- commands read the database directly rather than calling the rest api, and find the
+  caller by matching `users.discord_id` against the discord user id, so an unbound
+  discord account gets told to bind first

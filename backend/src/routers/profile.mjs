@@ -19,6 +19,7 @@ import { deleteFile } from '#root/util/files.mjs';
 import { toUserProfile, toMyProfile } from '#root/util/db.mjs';
 
 import { requireSession } from '#root/middleware/auth/session.mjs';
+import { uploadLimiter } from '#root/middleware/rateLimit.mjs';
 import uploadAvatar from '#root/middleware/profile/avatar.mjs';
 import { validateUserId, validateProfileFields } from '#root/middleware/profile/fields.mjs';
 
@@ -52,7 +53,7 @@ ProfileRouter.get('/me/', requireSession, async (req, res) => {
 //
 // both fields are optional; an omitted field keeps its current value, and an
 // empty string clears it
-ProfileRouter.patch('/me/', requireSession, validateProfileFields, async (req, res) => {
+ProfileRouter.patch('/me/', requireSession, uploadLimiter, validateProfileFields, async (req, res) => {
 
 	const { status, about_me } = req.body;
 
@@ -81,7 +82,7 @@ ProfileRouter.patch('/me/', requireSession, validateProfileFields, async (req, r
 });
 
 // user inputs: avatar
-ProfileRouter.put('/me/avatar/', requireSession, uploadAvatar, async (req, res) => {
+ProfileRouter.put('/me/avatar/', requireSession, uploadLimiter, uploadAvatar, async (req, res) => {
 
 	// no file came through, or fileFilter rejected the type
 	if (!req.file) {

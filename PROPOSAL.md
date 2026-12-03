@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> Some sections are outdated, see the README at the project root instead
+
 # Hexfall (working title)
 
 - [Description](#description)
