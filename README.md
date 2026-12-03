@@ -228,11 +228,14 @@ docker compose logs -f backend
 
 >What is the top 3 most challenging things that you have learned/developed for you app? Please restrict your answer to only three items. 
 
-1. Implementing communications to Discord APIs for OAuth and user interactions. It took a lot of
+1. Implementing communications with Discord APIs for OAuth and user interactions. It took a lot of
    time and effort to go through the documentation to extract what was needed for Hexfall, and
    required frequent backs and forths between code and docs during implementation. 
-2.
-3.
+2. Using React components to develop the frontend, we weren't very familiar with this framework. So we had
+   to learn and implement things as we developed. To name a few: components, hooks (useState, useEffect, useContext),
+   'createPortal' API from 'react-dom', rendering behaviour/order (triggering renders on updating state, rendering
+   components, committing changes; effects run after commits).
+3. 
 
 ## Contributions
 
@@ -267,7 +270,7 @@ Le Xu:
 
 > Any additional comment you want to share with the course staff
 
-## TEMP (for dev reference; update as we iterate)
+## Leftover Dev Reference Stuff (For Interested Readers)
 
 ### Developing Locally
 
