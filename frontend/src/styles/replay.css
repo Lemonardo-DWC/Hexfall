@@ -1,4 +1,161 @@
+/* Game results overlay */
+.overlay .game-results-card {
+    max-width: 850px;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.game-results-card h2 {
+    margin: 0;
+    color: #38bdf8;
+    font-size: 28px;
+}
+
+.game-results-card h3 {
+    margin-top: 0;
+    color: #38bdf8;
+}
+
+/* Results header */
+
+.results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.results-close-button {
+    padding: 4px 12px;
+    background-color: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 26px;
+}
+
+.results-close-button:hover {
+    background-color: #334155;
+    color: white;
+}
+
+.results-date,
+.results-description {
+    margin: 0;
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+/* Results sections */
+.results-section {
+    padding: 20px 0;
+    border-top: 1px solid #334155;
+}
+
+.results-section .results-description {
+    margin-bottom: 15px;
+}
+
+/* Daily standings */
+.results-table-container {
+    overflow-x: auto;
+}
+
+.results-table-container table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.results-table-container th {
+    padding: 12px;
+    background-color: #0f172a;
+    color: #94a3b8;
+    font-size: 14px;
+    text-align: center;
+}
+
+.results-table-container td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #334155;
+}
+
+.results-table-container tbody tr:hover {
+    background-color: #334155;
+}
+
+.result-gold {
+    color: #fbbf24;
+    font-weight: bold;
+}
+
+.result-silver {
+    color: #cbd5e1;
+    font-weight: bold;
+}
+
+.result-bronze {
+    color: #cd7f32;
+    font-weight: bold;
+}
+
+/* Personal total points */
+#result-total {
+    padding: 20px;
+    margin-bottom: 15px;
+    text-align: center;
+    background-color: #172d48;
+    border: 1px solid #2563eb;
+    border-radius: 10px;
+}
+
+#result-total p {
+    margin: 0 0 8px;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+#result-total strong {
+    color: #38bdf8;
+    font-size: 36px;
+}
+
+/* Personal result statistics */
+#personal-result-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.result-stat {
+    flex: 1 1 180px;
+    padding: 15px;
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+}
+
+.result-stat p {
+    margin: 0 0 8px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.result-stat strong {
+    font-size: 24px;
+    color: #f1f5f9;
+}
+
 /* Game replay */
+#game-replay {
+    padding-top: 20px;
+    border-top: 1px solid #334155;
+    text-align: center;
+}
+
+#game-replay > p {
+    font-size: 14px;
+    color: #94a3b8;
+}
 
 #replay-map {
     width: 100%;
@@ -8,29 +165,72 @@
 
 .hex.replay-both {
     fill: #9333ea;
-    stroke: #6b21a8;
+    stroke: #c084fc;
     stroke-width: 2;
 }
 
+/* Replay legend */
 #replay-legend {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 15px;
-    margin: 10px 0;
+    margin: 15px 0;
 }
 
+#replay-legend > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+.replay-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+}
+
+.replay-occupied {
+    background-color: #3b82f6;
+}
+
+.replay-attacked {
+    background-color: #ef4444;
+}
+
+.replay-combined {
+    background-color: #9333ea;
+}
+
+/* Selected hex details */
 #replay-hex-details {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    margin: 10px 0;
+    padding: 15px;
+    margin: 15px 0;
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
 }
 
-/* Game results overlay */
+#replay-hex-details h4 {
+    margin: 0 0 10px;
+    color: #38bdf8;
+}
 
-.overlay .game-results-card {
-    max-width: 750px;
-    max-height: 85vh;
-    overflow-y: auto;
+#replay-hex-stats {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#replay-hex-stats p {
+    margin: 0;
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+#replay-hex-stats strong {
+    color: #f1f5f9;
 }

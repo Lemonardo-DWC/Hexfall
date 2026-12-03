@@ -98,16 +98,30 @@ export default function GameReplay({ replayHexes }) {
             </div>
 
             <div id="replay-legend">
-                <span>Blue: Occupied</span>
-                <span>Red: Attacked</span>
-                <span>Purple: Both</span>
+                <span>
+                    <span className="replay-color replay-occupied"></span>
+                    Occupied
+                </span>
+
+                <span>
+                    <span className="replay-color replay-attacked"></span>
+                    Attacked
+                </span>
+
+                <span>
+                    <span className="replay-color replay-combined"></span>
+                    Both
+                </span>
             </div>
 
             {selectedHex !== null && (
                 <div id="replay-hex-details">
-                    <p>Hex: ({selectedHex.q}, {selectedHex.r})</p>
-                    <p>Occupants: {selectedHex.occupants}</p>
-                    <p>Attacks: {selectedHex.attacks}</p>
+                    <h4>Selected Hex</h4>
+
+                    <div id="replay-hex-stats">
+                        <p>Occupants: <strong>{selectedHex.occupants}</strong></p>
+                        <p>Attacks: <strong>{selectedHex.attacks}</strong></p>
+                    </div>
                 </div>
             )}
         </div>

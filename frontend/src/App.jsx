@@ -32,7 +32,7 @@ export default function App() {
             <main>
                 {currentPage === 'game' && <Game />}
                 {currentPage === 'leaderboard' && <Leaderboard />}
-                {currentPage === 'profile' && <Profile />}
+                {currentPage === 'profile' && <Profile setCurrentPage={setCurrentPage} />}
                 {currentPage === 'history' && <ResultHistory />}
             </main>
         </>

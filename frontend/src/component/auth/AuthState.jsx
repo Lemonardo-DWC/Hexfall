@@ -8,7 +8,7 @@ import { useNotifier } from '@/context/NotifierContext.jsx';
 import LoginOverlay from '@/component/auth/LoginOverlay.jsx';
 import DiscordRegisterOverlay from '@/component/auth/DiscordRegisterOverlay.jsx';
 
-import { logout, bindWithOauthDiscord } from '@/api/auth.mjs';
+import { logout } from '@/api/auth.mjs';
 
 const USERNAME_HINT = 'Username must be alphanumerical and between 3-32 characters.';
 const PASSWORD_HINT = 'Password must be at least 8 characters.';
@@ -25,7 +25,7 @@ const BIND_MESSAGES = {
 export default function AuthState() {
 
 	// context hooks
-	const { currentUser, discordLinked, updateAuthState } = useUser();
+	const { currentUser, updateAuthState } = useUser();
 	const { notifyError, notifyMessage } = useNotifier();
 
 	// display options
@@ -68,10 +68,6 @@ export default function AuthState() {
 	<div id='auth-state-area'>
 		{currentUser ? (
 			<div id='auth-state-text'>{`Logged in as: ${currentUser}`}</div>
-		) : ''}
-
-		{currentUser && discordLinked === false ? (
-			<button id='discord-bind-button' onClick={bindWithOauthDiscord}>Link Discord</button>
 		) : ''}
 
 		<button id='auth-state-button' onClick={handleAuthButton}>
