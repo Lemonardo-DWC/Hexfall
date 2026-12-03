@@ -6,6 +6,7 @@ import { getUserStats } from '@/api/views.mjs';
 import '@/styles/profile.css';
 import { useNotifier } from '@/context/NotifierContext.jsx';
 import { bindWithOauthDiscord } from '@/api/auth.mjs';
+import { downloadStatCard } from '@/util/statCard.mjs';
 
 // Display N/A for unavailable stat
 function displayStat(value) {
@@ -340,6 +341,7 @@ export default function Profile({ setCurrentPage }) {
                 <div id="profile-actions">
                     {user.currentUser && user.discordLinked === false && (<button id="discord-bind-button" onClick={bindWithOauthDiscord}>Link Discord</button>)}
                     <button onClick={exportStats} disabled={stats === null}>Export Stats</button>
+                    <button onClick={() => downloadStatCard(profile, stats)} disabled={stats === null}>Download Stat Card</button>
                     <button onClick={() => setCurrentPage('history')}>Result History</button>
                 </div>
                 
