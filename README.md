@@ -123,7 +123,6 @@ Frontend is built with JS, React, Vite. Libraries used are:
 
 - axios: network requests
 - react-dom: for interacting with the DOM through react
-- react-router: routing for frontend
 
 Third-party API:
 
