@@ -1,51 +1,88 @@
+/* Profile layout */
 #profile {
-  flex: 1;
-  text-align: left;
+    max-width: 1200px;
+    margin: 20px auto;
+    text-align: left;
 }
 
+#profile h2 {
+    text-align: center;
+    color: #38bdf8;
+    font-size: 28px;
+}
+
+#profile h3 {
+    color: #38bdf8;
+    margin-top: 0;
+}
+
+#profile-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+#profile-left {
+    flex: 2;
+    min-width: 0;
+}
+
+#profile-right {
+    flex: 3;
+    min-width: 0;
+}
+
+/* Profile cards */
 #profile-info,
 #profile-about,
 #profile-stats {
-  border: 1px solid #bebdbd;
-  padding: 20px;
-  margin-bottom: 20px;
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
 }
+
+/* Basic profile information */
+
+#profile-summary {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+#profile-details {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+#profile-details h3 {
+    margin: 0 0 10px;
+    font-size: 24px;
+    color: #f1f5f9;
+}
+
+#profile-status-line {
+    margin: 8px 0;
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+#member-since {
+    margin: 8px 0;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* Profile avatar */
 
 #profile-avatar {
     width: 100px;
     height: 100px;
     object-fit: cover;
     border-radius: 50%;
-}
-
-#avatar-controls {
-    display: flex;
-    gap: 10px;
-    margin-top: 15px;
-}
-
-#profile-about form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-#profile-about input,
-#profile-about textarea {
-    padding: 8px;
-    font-size: 14px;
-}
-
-#profile-about textarea {
-    resize: vertical;
-}
-
-#profile-about button {
-    align-self: flex-start;
-}
-
-#profile-message {
-    font-weight: bold;
+    border: 2px solid #38bdf8;
 }
 
 #avatar-input {
@@ -53,10 +90,119 @@
 }
 
 #avatar-label {
+    position: relative;
     display: inline-block;
     cursor: pointer;
 }
 
 #profile-avatar:hover {
     opacity: 0.7;
+}
+
+#avatar-edit {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 26px;
+    height: 26px;
+    background-color: #2563eb;
+    color: white;
+    border: 2px solid #1e293b;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    font-size: 18px;
+}
+
+#avatar-edit:hover {
+    background-color: #1d4ed8;
+}
+
+
+/* Edit profile information */
+
+#profile-about form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#profile-about label {
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+#profile-about textarea {
+    resize: vertical;
+}
+
+#profile-about button {
+    margin-top: 5px;
+    background-color: #2563eb;
+    border-color: #2563eb;
+}
+
+#profile-about button:hover {
+    background-color: #1d4ed8;
+}
+
+/* Profile actions */
+
+#profile-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+/* Career statistics */
+
+#stats-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.stat-card {
+    flex: 1 1 180px;
+    padding: 15px;
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+}
+
+.stat-label {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.stat-value {
+    margin: 0;
+    font-size: 26px;
+    font-weight: bold;
+    color: #f1f5f9;
+}
+
+.stat-gold {
+    color: #fbbf24;
+}
+
+.stat-green {
+    color: #4ade80;
+}
+
+.stat-red {
+    color: #f87171;
+}
+
+/* Discord account binding */
+#discord-bind-button {
+    background-color: #5865f2;
+    border-color: #5865f2;
+}
+
+#discord-bind-button:hover {
+    background-color: #4752c4;
 }

@@ -1,0 +1,105 @@
+/* Navigation header */
+
+#nav-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background-color: #1e293b;
+    border-bottom: 1px solid #334155;
+}
+
+/* Game title */
+
+#app-title {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: #38bdf8;
+}
+
+/* Menu container */
+
+#menu-container {
+    position: relative;
+}
+
+/* Menu button */
+
+#menu-button {
+    padding: 8px 14px;
+    background-color: transparent;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+#menu-button:hover {
+    background-color: #334155;
+}
+
+/* Floating dropdown menu */
+
+#menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 6px;
+    width: 150px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background-color: rgba(30, 41, 59, 0.92);
+    border: 1px solid #334155;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 100;
+}
+
+/* Navigation buttons */
+
+.nav-button {
+    width: 100%;
+    padding: 9px 12px;
+    background-color: transparent;
+    color: #cbd5e1;
+    border: none;
+    border-radius: 5px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.nav-button:hover {
+    background-color: #334155;
+    color: #f1f5f9;
+}
+
+/* Current page */
+
+.nav-button.active {
+    background-color: #243d63;
+    color: #60a5fa;
+    font-weight: bold;
+}
+
+/* Authentication area */
+
+#nav-header #auth-state-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#auth-state-text {
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+#nav-header #auth-state-button {
+    background-color: #334155;
+}
+
+#nav-header #auth-state-button:hover {
+    background-color: #475569;
+}

@@ -1,0 +1,45 @@
+/* Welcome page */
+
+#welcome-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #0f172a;
+    color: #f1f5f9;
+    text-align: center;
+}
+
+/* Game title */
+
+#welcome-page h1 {
+    font-size: 64px;
+    letter-spacing: 8px;
+    margin: 20px 0;
+}
+
+/* Game description */
+
+#welcome-description {
+    font-size: 18px;
+    color: #94a3b8;
+    margin: 0 20px 30px;
+}
+
+/* Login / Register button */
+
+#welcome-page #auth-state-button {
+    width: 240px;
+    padding: 14px 24px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+#welcome-page #auth-state-button:hover {
+    background-color: #1d4ed8;
+}

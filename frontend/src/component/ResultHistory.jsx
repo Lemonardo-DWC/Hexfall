@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { getGameArchive } from '@/api/game.mjs';
 import { useUser } from '@/context/UserContext.jsx';
 import GameResults from '@/component/GameResults.jsx';
+import '@/styles/history.css';
 
 export default function ResultHistory() {
     const user = useUser();
@@ -87,51 +88,84 @@ export default function ResultHistory() {
         return game.my_total_points;
     }
 
+    // Determine the color of the player's points
+    function getPointsClass(game) {
+        if (game.my_total_points === null) {
+            return "history-muted";
+        }
+
+        if (game.my_total_points > 0) {
+            return "history-positive";
+        }
+
+        if (game.my_total_points < 0) {
+            return "history-negative";
+        }
+
+        return "history-neutral";
+    }
+
     // Close the game results overlay
     function closeResults(){
         setSelectedGame(null);
     }
 
+    
     return (
         <section id="history">
             <h2>Result History</h2>
+            <p id="history-description">Explore previous daily battles.</p>
             {loading && <p>Loading game history...</p>}
             {error !== "" && <p>{error}</p>}
+
             {loading === false && error === "" && games.length === 0 && (<p>No game results available yet.</p>)}
 
             {loading === false && error === "" && games.length > 0 && (
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Players</th>
-                            <th>Winner</th>
-                            <th>My Points</th>
-                            <th>Details</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {games.map(game => (
-                            <tr key={game.game_id}>
-                                <td>{game.game_date}</td>
-                                <td>{game.participant_count}</td>
-                                <td>{displayWinner(game)}</td>
-                                <td>{displayPoints(game)}</td>
-                                <td><button onClick={() => setSelectedGame(game)}>View Results</button></td>
+                <div id="history-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Players</th>
+                                <th>Winner</th>
+                                <th>My Points</th>
+                                <th>Details</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+
+                        <tbody>
+                            {games.map(game => (
+                                <tr key={game.game_id}>
+                                    <td>{game.game_date}</td>
+                                    <td>{game.participant_count}</td>
+                                    <td className={game.winner === null ? "history-muted" : "history-winner"}>{displayWinner(game)}</td>
+                                    <td className={getPointsClass(game)}>{displayPoints(game)}</td>
+                                    <td><button className="view-results-button" onClick={() => setSelectedGame(game)}>View Results</button></td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
 
             <div id="history-controls">
-                <button disabled={page === 1 || loading === true} onClick={previousPage}>Previous</button>
+                <button
+                    disabled={page === 1 || loading === true}
+                    onClick={previousPage}
+                >Previous</button>
+
                 <span>Page {page}</span>
+
                 <button disabled={hasNext === false || loading === true || error !== ""} onClick={nextPage}>Next</button>
             </div>
 
-            {selectedGame !== null && (<GameResults game={selectedGame} onClose={closeResults}/>)}
+            {selectedGame !== null && (
+                <GameResults
+                    game={selectedGame}
+                    onClose={closeResults}
+                />
+            )}
         </section>
     );
+
 }

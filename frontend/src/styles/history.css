@@ -1,0 +1,111 @@
+/* Result history layout */
+#history {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 25px;
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+#history h2 {
+    margin-top: 0;
+    font-size: 28px;
+    color: #38bdf8;
+}
+
+#history-description {
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+/* History table */
+#history-table-container {
+    overflow-x: auto;
+}
+
+#history-table-container table {
+    width: 100%;
+    margin: 25px auto;
+    border-collapse: collapse;
+}
+
+#history-table-container th {
+    padding: 14px;
+    background-color: #0f172a;
+    color: #94a3b8;
+    font-size: 14px;
+    text-align: center;
+    border-bottom: 1px solid #334155;
+}
+
+#history-table-container td {
+    padding: 16px;
+    color: #f1f5f9;
+    font-size: 15px;
+    text-align: center;
+    border-bottom: 1px solid #334155;
+}
+
+#history-table-container tbody tr:hover {
+    background-color: #334155;
+}
+
+/* Winner and points */
+#history-table-container .history-winner {
+    color: #fbbf24;
+    font-weight: bold;
+}
+
+#history-table-container .history-positive {
+    color: #4ade80;
+    font-weight: bold;
+}
+
+#history-table-container .history-negative {
+    color: #f87171;
+    font-weight: bold;
+}
+
+#history-table-container .history-neutral {
+    color: #f1f5f9;
+}
+
+#history-table-container .history-muted {
+    color: #94a3b8;
+}
+
+/* View results button */
+.view-results-button {
+    padding: 8px 12px;
+    background-color: #243d63;
+    color: #60a5fa;
+    border: 1px solid #3b82f6;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.view-results-button:hover {
+    background-color: #2563eb;
+    color: white;
+}
+
+/* Pagination controls */
+#history-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+#history-controls span {
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+#history-controls button {
+    min-width: 90px;
+    padding: 9px 15px;
+    border-radius: 6px;
+}

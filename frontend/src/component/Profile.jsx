@@ -1,12 +1,13 @@
 // Profile page
 import { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext.jsx';
-import {getMyProfile, updateMyProfile, uploadAvatar, deleteAvatar} from '@/api/profile.mjs';
+import {getMyProfile, updateMyProfile, uploadAvatar} from '@/api/profile.mjs';
 import { getUserStats } from '@/api/views.mjs';
 import '@/styles/profile.css';
 import { useNotifier } from '@/context/NotifierContext.jsx';
+import { bindWithOauthDiscord } from '@/api/auth.mjs';
 
-// Display N/A for unavailable statistics
+// Display N/A for unavailable stat
 function displayStat(value) {
     if (value === null) {
         return "N/A";
@@ -15,7 +16,41 @@ function displayStat(value) {
     return value;
 }
 
-export default function Profile() {
+// Prepare player stat
+function getStatsList(stats) {
+    return [
+        ["Games Played", stats.career_games_played],
+        ["Attacks Landed", stats.career_attacks_landed],
+        ["Attacks Received", stats.career_attacks_received],
+        ["First Place Finishes", stats.top_1_finishes],
+        ["Top 50 Finishes", stats.top_50_finishes],
+        ["Top 150 Finishes", stats.top_150_finishes],
+        ["Top 500 Finishes", stats.top_500_finishes],
+        ["Average Weekly Score", stats.average_weekly_score],
+        ["Highest Weekly Score", stats.highest_weekly_score],
+        ["Lowest Weekly Score", stats.lowest_weekly_score],
+        ["Percentile", stats.percentile]
+    ];
+}
+
+// Highlight important stat
+function getStatClass(name) {
+    if (name === "First Place Finishes") {
+        return "stat-value stat-gold";
+    }
+
+    if (name === "Attacks Landed") {
+        return "stat-value stat-green";
+    }
+
+    if (name === "Attacks Received") {
+        return "stat-value stat-red";
+    }
+
+    return "stat-value";
+}
+
+export default function Profile({ setCurrentPage }) {
     // Current user
     const user = useUser();
     const currentUser = user.currentUser;
@@ -166,25 +201,27 @@ export default function Profile() {
         }
     }   
 
-    // Remove the current avatar
-    async function removeAvatar() {
-        if (saving === true || currentUser === null) {
+    function exportStats() {
+        // ai-assisted
+        if (stats === null) {
             return;
         }
 
-        setSaving(true);
+        let csv = "Statistic,Value\n";
 
-        try {
-            const data = await deleteAvatar();
-
-            setProfile(data);
-            setAvatarVersion(Date.now());
-            notifier.notifyMessage("Avatar removed successfully!");
-        } catch (err) {
-            notifier.notifyError(err.message);
-        } finally {
-            setSaving(false);
+        for (const stat of getStatsList(stats)) {
+            csv += stat[0] + "," + displayStat(stat[1]) + "\n";
         }
+
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "hexfall-stats.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
     }
 
     // Login required
@@ -218,82 +255,111 @@ export default function Profile() {
     }
 
     return (
-        <section id="profile">
-            <h2>Profile</h2>
+    <section id="profile">
+        <h2>Profile</h2>
 
-            {/* Basic profile information */}
-            <section id="profile-info">
-            <label htmlFor="avatar-input" id="avatar-label">
-            {profile.avatar_url !== null && (<img id="profile-avatar" src={profile.avatar_url + "?v=" + avatarVersion}
-                alt="Profile avatar"/>)}
+        <div id="profile-layout">
 
-            {profile.avatar_url === null && (<img id="profile-avatar" src="/images/default-avatar.png"
-                alt="Default profile avatar"/>)}
-            </label>
+            {/* Left column */}
+            <div id="profile-left">
 
-            <input id="avatar-input" key={avatarVersion} type="file" accept="image/png,image/jpeg,image/webp" 
-            onChange={selectAvatar} disabled={saving}/>
+                {/* Basic profile information */}
+                <section id="profile-info">
+                    <div id="profile-summary">
 
-            <h3>{profile.username}</h3>
-            <p>Member since: {new Date(profile.created_at).toLocaleDateString()}</p>
-            <p>Click your avatar to change it.</p>
+                        <label htmlFor="avatar-input" id="avatar-label">
+                            {profile.avatar_url !== null && (
+                                <img
+                                id="profile-avatar"
+                                src={profile.avatar_url + "?v=" + avatarVersion}
+                                alt="Profile avatar"
+                                />
+                            )}
 
-            <div id="avatar-controls">
-                <button onClick={removeAvatar} disabled={profile.avatar_url === null || saving === true}>Remove Avatar</button>
-            </div>
-            </section>
+                            {profile.avatar_url === null && (
+                                <img
+                                id="profile-avatar"
+                                src="/images/default-avatar.png"
+                                alt="Default profile avatar"
+                                />
+                            )}
 
-            {/* Edit profile information */}
-            <section id="profile-about">
-                <h3>About Me</h3>
+                            <span id="avatar-edit" title="Change avatar">✎</span>
+                        </label>
 
-                <form onSubmit={saveProfile}>
-                    <label htmlFor="profile-status">Status</label>
-                    <input id="profile-status" type="text" value={status} maxLength={100} disabled={saving} 
-                    onChange={event => {
-                            setStatus(event.target.value);
-                        }}
-                    />
+                        <input id="avatar-input" key={avatarVersion} type="file" accept="image/png,image/jpeg,image/webp" onChange={selectAvatar} disabled={saving}/>
 
-                    <label htmlFor="profile-bio">Bio</label>
-                    <textarea
-                        id="profile-bio"
-                        value={aboutMe}
-                        maxLength={500}
-                        rows={5}
-                        disabled={saving}
-                        onChange={event => {
-                            setAboutMe(event.target.value);
-                        }}
-                    />
-
-                    <button type="submit" disabled={saving}>Save Changes</button>
-                </form>
-            </section>
-
-            {saving && <p>Saving changes...</p>}
-
-            {/* Player statistics */}
-            <section id="profile-stats">
-                <h3>Player Stats</h3>
-
-                {statsError !== "" && (<p>{statsError}</p>)}
-                {stats !== null && (
-                    <div>
-                        <p>Games Played: {stats.career_games_played}</p>
-                        <p>Attacks Landed: {stats.career_attacks_landed}</p>
-                        <p>Attacks Received: {stats.career_attacks_received}</p>
-                        <p>First Place Finishes: {stats.top_1_finishes}</p>
-                        <p>Top 50 Finishes: {stats.top_50_finishes}</p>
-                        <p>Top 150 Finishes: {stats.top_150_finishes}</p>
-                        <p>Top 500 Finishes: {stats.top_500_finishes}</p>
-                        <p>Average Weekly Score: {displayStat(stats.average_weekly_score)}</p>
-                        <p>Highest Weekly Score: {displayStat(stats.highest_weekly_score)}</p>
-                        <p>Lowest Weekly Score: {displayStat(stats.lowest_weekly_score)}</p>
-                        <p>Percentile: {displayStat(stats.percentile)}</p>
+                        <div id="profile-details">
+                            <h3>{profile.username}</h3>
+                            <p id="profile-status-line">{profile.status || "No status yet"}</p>
+                            <p id="member-since">Member since: {new Date(profile.created_at).toLocaleDateString()}</p>
+                        </div>
                     </div>
-                )}
-            </section>
-        </section>
-    );
-}
+
+                </section>
+
+                {/* Edit profile information */}
+                <section id="profile-about">
+                    <h3>About Me</h3>
+
+                    <form onSubmit={saveProfile}>
+                        <label htmlFor="profile-status">Status</label>
+                        <input
+                            id="profile-status"
+                            type="text"
+                            value={status}
+                            maxLength={100}
+                            disabled={saving}
+                            onChange={event => {
+                                setStatus(event.target.value);
+                            }}
+                        />
+
+                        <label htmlFor="profile-bio">Bio</label>
+                        <textarea
+                            id="profile-bio"
+                            value={aboutMe}
+                            maxLength={500}
+                            rows={8}
+                            disabled={saving}
+                            onChange={event => {
+                                setAboutMe(event.target.value);
+                            }}
+                        />
+
+                        <button type="submit" disabled={saving}>Save Changes</button>
+                    </form>
+                </section>
+
+                {saving && <p>Saving changes...</p>}
+            </div>
+
+            {/* Right column */}
+            <div id="profile-right">
+                {/* Profile actions */}
+                <div id="profile-actions">
+                    {user.currentUser && user.discordLinked === false && (<button id="discord-bind-button" onClick={bindWithOauthDiscord}>Link Discord</button>)}
+                    <button onClick={exportStats} disabled={stats === null}>Export Stats</button>
+                    <button onClick={() => setCurrentPage('history')}>Result History</button>
+                </div>
+                
+                {/* Player statistics */}
+                <section id="profile-stats">
+                    <h3>Career Statistics</h3>
+                    {statsError !== "" && <p>{statsError}</p>}
+                    {stats !== null && (
+                        <div id="stats-content">
+                        {getStatsList(stats).map(stat => (
+                            <div className="stat-card" key={stat[0]}>
+                                <p className="stat-label">{stat[0]}</p>
+                                <p className={getStatClass(stat[0])}>{displayStat(stat[1])}</p>
+                            </div>
+                        ))}
+                        </div>
+                    )}
+                </section>
+            </div>
+
+        </div>
+    </section>
+);}
