@@ -13,6 +13,14 @@ The frontend app is served on `localhost:5173`
 Requests to `/api` are proxied to the backend on `localhost:3000`; see
 `vite.config.mjs`
 
+## Stat Card
+
+The stat card generation feature on the profile page is done client-side.
+It is drawn with the Canvas API on a canvas HTML element that is never
+added to the DOM, using the data that has been already fetched to load
+the profile page. The canvas is converted to an image blob and downloaded
+through a temporary link of an anchor HTML element.
+
 ## Current Structure
 
 ```
@@ -22,7 +30,6 @@ frontend/
 ├── nginx.conf
 ├── package.json ------------------------------ package.json
 ├── pnpm-lock.yaml
-├── prev_index.html
 ├── public ------------------------------------ static files, are routed from root url
 │   ├── credits.html -------------------------- credits (https://cscc09f26-project-group-3.amazingcloud.space/credits.html)
 │   └── images
@@ -46,7 +53,7 @@ frontend/
 │   │   ├── HexMap.jsx ------------------------ hex map rendering
 │   │   ├── Leaderboard.jsx ------------------- weekly leaderboard page
 │   │   ├── NavHeader.jsx --------------------- navigation header
-│   │   ├── Profile.jsx ----------------------- profile page; profile edits and career stats
+│   │   ├── Profile.jsx ----------------------- profile page; profile edits, career stats, csv export and stat card download
 │   │   └── ResultHistory.jsx ----------------- result history page; paged game archive
 │   ├── context ------------------------------- context providers
 │   │   ├── NotifierContext.jsx --------------- for notifying users of errors and messages
@@ -63,6 +70,7 @@ frontend/
 │   │   └── welcome.css
 │   └── util ---------------------------------- utility functions
 │       ├── Overlay.jsx ----------------------- helper to create overlays (semi-transparent layers to hold card elements)
+│       ├── statCard.mjs ---------------------- draws the stat card on a canvas and downloads it as a png
 │       └── userCookie.mjs -------------------- user cookie parser
 └── vite.config.mjs
 ```

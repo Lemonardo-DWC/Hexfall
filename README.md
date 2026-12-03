@@ -1,6 +1,9 @@
 # Hexfall
 
 > [!NOTE]
+> This README should be used as reference for what the project consists of. `PROPOSAL.md` is outdated.
+> See [changes from the proposal](#changes-from-the-proposal)
+>
 > credits can be found [here](https://cscc09f26-project-group-3.amazingcloud.space/credits.html).
 > 
 > Apparently Docker recently rebranded and also changed their website... so some of the
@@ -59,7 +62,8 @@ to log in with their username.
 
 Each player has their own profile page where they can set their own profile images, status, and
 an 'about me' section. Their profile page additionally includes account career stats like total
-games played, attacks landed/received during their career, among other things.
+games played, attacks landed/received during their career, among other things. Players can export
+their stats as a CSV file, or download them as a stat card image (PNG), which is rendered client-side.
 
 Hexfall also has a Discord App that users can install to their Discord account/server. Three commands
 are available to the user once the app is installed (`/leaderboard`, `/results`, `/stats`). These commands
@@ -69,6 +73,25 @@ who registered using Discord OAuth, or has bound their Hexfall accounts to their
 These commands are 'slash commands' and can be invoked in servers where the Discord Bot/App for Discord
 is installed. (There's an option to install for the user, but we weren't able to use it in channels where
 the bot wasn't present) **Example usage:** `/results`, `/stats @wumpus`. (Wumpus is Discord's mascot)
+
+Requests that can be abused are rate limited: authentication endpoints are limited by IP addresses, move
+submissions and profile/avatar updates are limited by users.
+
+### Changes from the proposal
+
+Dropped because of time constraints:
+
+- live online user count and submitted-move counters
+- localization (English and French) and local-time display of the daily cutoff
+- shareable profile links with generated preview images
+- animated results replay (we dont have animation)
+
+Changed:
+
+- the Discord bot does not post daily results automatically; there wasn't a way for an installed
+  app to select a channel to post in by itself, for the servers it's installed to. However, the
+  functionality is still preserved with the `/results` slash command, which can be invoked by users.
+- the stack does not have TypeScript, Tailwind CSS, WebSockets, GitHub Container Registry
 
 ## Development
 
@@ -84,7 +107,7 @@ Project Root
 │   └── workflows
 │       └── deploy.yml ----------------- ci
 ├── .gitignore
-├── PROPOSAL.md
+├── PROPOSAL.md ------------------------ original proposal (outdated; use this readme instead)
 ├── README.md -------------------------- this readme
 ├── SSH_KEYS
 ├── docker-compose.yml ----------------- docker compose
@@ -109,20 +132,26 @@ contain more information about the respective project structures of each of them
 Backend is built with Node.js, Express, PostgreSQL. Libraries used are:
 
 - axios: network requests
-- bcrypt: securely hashing, salting, and verifying credentials.
-          Also used to generate cryptographically secure nonces.
+- bcrypt: securely hashing, salting, and verifying credentials
 - connect-pg-simple: storing session states in durable storage
 - discord-interactions: to help with integrating discord APIs in the backend
 - dotenv: to load environment variables
+- express-rate-limit: rate limiting middleware
 - express-session: session middleware
 - express-validator: input processing (validating/sanitizing) middleware
 - multer: handling uploads
 - postgres: interacting with PostgreSQL database
 
+Cryptographically secure nonces (for Discord OAuth `state`) are generated with Node's
+built-in `node:crypto` module. Tests use Node's built-in `node:test` module.
+
 Frontend is built with JS, React, Vite. Libraries used are:
 
 - axios: network requests
+- react: components and hooks
 - react-dom: for interacting with the DOM through react
+
+The stat card is drawn with the browser's Canvas API.
 
 Third-party API:
 
@@ -136,6 +165,7 @@ games past their cutoff time, freezes final ranks for past weeks, and creates
 upcoming games.
 
 Scoring is a function with no database access so it can be tested on mock data.
+See `backend/src/game/scoring.test.mjs`
 
 The script is safe to run any number of times; it skips finished work to avoid
 double counting, and backfills when necessary.
@@ -163,8 +193,10 @@ Check:
 
 1. Checkout the current branch
 2. Perform a syntax check on backend `.mjs` files
-3. Builds the frontend after installing its dependencies
-4. Uploads the frontend `dist/` directory as workflow artifact
+3. Install backend dependencies
+4. Run backend tests
+5. Builds the frontend after installing its dependencies
+6. Uploads the frontend `dist/` directory as workflow artifact
 
 Deploy:
 
@@ -235,7 +267,8 @@ docker compose logs -f backend
    to learn and implement things as we developed. To name a few: components, hooks (useState, useEffect, useContext),
    'createPortal' API from 'react-dom', rendering behaviour/order (triggering renders on updating state, rendering
    components, committing changes; effects run after commits).
-3. 
+3. Working with graphics rendering in Javascript using HTML elements was new, and going through the documentation
+   took some time.
 
 ## Contributions
 
@@ -258,8 +291,10 @@ Le Xu:
 - Backend work
 	* Routers for auth, game, profile, views, and Discord
 	* Middlewares used for endpoints in each router
+	* Rate limiting on non-Discord endpoints
 	* Utility files to help with implementation of all/most backend functions
 	* Game resolution script
+	* Test for game scoring function
 - Frontend work
 	* API request wrapper for axios
 	* Auth API requests and UI Components
@@ -289,6 +324,9 @@ npm run dev
 
 # from frontend (frontend app)
 npm run dev
+
+# from backend/src (run the tests)
+node --test
 ```
 
 ### Url Paths (IMPORTANT)

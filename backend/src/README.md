@@ -25,6 +25,12 @@ registering the discord slash commands; the app's commands end up matching
 npm run register-commands
 ```
 
+running the tests
+
+```bash
+node --test
+```
+
 ## Current Structure
 
 ```
@@ -46,7 +52,8 @@ backend/
     │   └── commands.mjs ------------ command definitions; register by running 'npm run register-commands'
     ├── game ------------------------ game rules; pure functions, no database access
     │   ├── board.mjs --------------- board radius and bounds check
-    │   └── scoring.mjs ------------- scores one game's moves into per-player results
+    │   ├── scoring.mjs ------------- scores one game's moves into per-player results
+    │   └── scoring.test.mjs -------- unit tests for scoring
     ├── jobs ------------------------ scripts to run on a schedule outside of the app
     │   └── resolve.mjs ------------- resolves overdue games, freezes finished weeks, creates upcoming games
     ├── middleware ------------------ middleware for validation, sanitization, etc. (kinda like ETL for request contents)
@@ -61,6 +68,7 @@ backend/
     │   ├── profile ----------------- profile actions middleware
     │   │   ├── avatar.mjs
     │   │   └── fields.mjs
+    │   ├── rateLimit.mjs ----------- rate limiters for auth, move submission and profile updates
     │   └── view -------------------- view input middleware
     │       └── params.mjs
     ├── package.json ---------------- package.json
@@ -98,18 +106,31 @@ logged in session.
 `500` responses are possible on any endpoint that has function
 calls that may fail, and are logged server-side.
 
+Some endpoints are rate limited (`middleware/rateLimit.mjs`), and respond with a `429` json
+string once the limit is hit; counts are kept in memory, so they reset when the backend restarts.
+Responses include the standard `RateLimit` and `RateLimit-Policy` headers.
+
+| limiter | endpoints | counted per | limit |
+| --- | --- | --- | --- |
+| auth | `POST /api/auth/register/`, `/login/`, `/register/discord/oauth/` | IP address | 20 per 15 minutes |
+| move | `PUT /api/game/today/move/` | user | 10 per minute |
+| upload | `PATCH /api/profile/me/`, `PUT /api/profile/me/avatar/` | user | 10 per 10 minutes |
+
+The client IP comes from `X-Forwarded-For`, which is trusted for the two proxies in front of the
+backend (`trust proxy` is `2` in `app.mjs`).
+
 ### Auth (`/api/auth/`)
 
 | method | path | input | success | errors |
 | --- | --- | --- | --- | --- |
-| POST | `/register/` | `{ username, password }` | `201` message, logged in | `400`, `409` |
-| POST | `/login/` | `{ username, password }` | `200` message | `400`, `401` |
+| POST | `/register/` | `{ username, password }` | `201` message, logged in | `400`, `409`, `429` |
+| POST | `/login/` | `{ username, password }` | `200` message | `400`, `401`, `429` |
 | DELETE | `/logout/` | none | `200` message | |
 | GET | `/session/` | none | `200 { userId, username, discord_linked }` | `401` |
 | GET | `/init_oauth/discord/:action/` | `:action` `oauth` or `bind_account` | `302` to discord | `400` |
 | GET | `/redirect/discord/oauth/` | `?code`, `?state` | `302` to frontend | |
 | GET | `/redirect/discord/bind_account/` | `?code`, `?state` | `302` to frontend | |
-| POST | `/register/discord/oauth/` | `{ username }` | `201` message, logged in | `400`, `409` |
+| POST | `/register/discord/oauth/` | `{ username }` | `201` message, logged in | `400`, `409`, `429` |
 
 `username` is trimmed alphanumeric string, 3 to 32 characters; `password` is 8 or more characters.
 
@@ -128,8 +149,8 @@ redirect endpoint above. Binding reports its outcome back to the frontend as
 | method | path | access | input | errors |
 | --- | --- | --- | --- | --- |
 | GET | `/me/` | session | none | `401`, `404` |
-| PATCH | `/me/` | session | `{ status?, about_me? }` | `400`, `401`, `404` |
-| PUT | `/me/avatar/` | session | multipart, field `avatar` | `400`, `401`, `404`, `413` |
+| PATCH | `/me/` | session | `{ status?, about_me? }` | `400`, `401`, `404`, `429` |
+| PUT | `/me/avatar/` | session | multipart, field `avatar` | `400`, `401`, `404`, `413`, `429` |
 | DELETE | `/me/avatar/` | session | none | `401`, `404` |
 | GET | `/:userId/` | public | `:userId` uuid | `400`, `404` |
 | GET | `/:userId/avatar/` | public | `:userId` uuid | `400`, `404` |
@@ -159,7 +180,7 @@ itself is never sent:
 | method | path | access | input | success | errors |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/today/` | public | none | `200` game | `404` |
-| PUT | `/today/move/` | session | `{ occupy_q, occupy_r, attack_q?, attack_r? }` | `201` first submit, `200` edit | `400`, `401`, `404`, `409` |
+| PUT | `/today/move/` | session | `{ occupy_q, occupy_r, attack_q?, attack_r? }` | `201` first submit, `200` edit | `400`, `401`, `404`, `409`, `429` |
 | GET | `/archive/` | public | `?page` int >= 1, default 1 | `200` page | `400` |
 | GET | `/:gameId/` | public | `:gameId` int >= 1 | `200` game details | `400`, `404` |
 | GET | `/:gameId/myresult/` | session | `:gameId` int >= 1 | `200` result | `400`, `401`, `404` |
