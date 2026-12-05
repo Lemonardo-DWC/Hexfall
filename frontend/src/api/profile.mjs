@@ -38,6 +38,10 @@ export async function uploadAvatar(file) {
         body: formData
     });
 
+    if (response.status == 413) {
+        throw new Error('avatar file size is too large (max 5MB)');
+    }
+
     if (!response.ok) {
         const error = await response.json();
         throw new Error(error);
