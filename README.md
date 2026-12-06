@@ -301,6 +301,30 @@ Le Xu:
 	* User and Notifier context providers
 	* Overlay helper component
 
+Xiaoran Zhang:
+
+- Frontend development
+    * Initial frontend implementation using HTML, CSS, and JavaScript
+    * Migration of frontend pages to React
+    * Page navigation and React state management
+    * Game, Leaderboard, Profile, and Result History pages
+- Game board and visualization
+    * Hexagonal coordinate system and dynamic SVG rendering
+    * Interactive occupation and attack selection
+    * Game countdown timer
+    * Historical game results and interactive replay
+- Frontend-backend integration
+    * API requests for game, leaderboard, profile, and game results
+    * Move submission, updates, and state restoration
+    * Leaderboard and game history pagination
+    * Profile editing and avatar uploads
+    * Career statistics display and CSV export
+- UI/UX design
+    * Overall frontend redesign and CSS styling
+    * Welcome page and navigation menu
+    * Leaderboard, profile, and game results interfaces
+    * Frontend code cleanup
+
 ## One more thing? 
 
 > Any additional comment you want to share with the course staff
