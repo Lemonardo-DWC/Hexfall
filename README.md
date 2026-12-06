@@ -157,7 +157,7 @@ Frontend is built with JS, React, Vite. Libraries used are:
 - react: components and hooks
 - react-dom: for interacting with the DOM through react
 
-The stat card is drawn with the browser's Canvas API.
+The downloadable stat card is drawn with the browser's Canvas API.
 
 Third-party API:
 
@@ -186,15 +186,15 @@ Uploads are limited to 5MB at every layer:
 
 > Explain how you have deployed your application.
 
-There are two nginx servers in front of the app. The `docker-compose.yml` nginx-proxy
-service serves the app over HTTPS and forwards requests to the frontend's nginx.
-The frontend's nginx routes requests to the backend if the path starts with `/api`,
-otherwise the built React app is served directly by the frontend.
+The machine hosting the app is the course-provisioned VM.
 
 The application is served over HTTPS, using acme-companion for automated certificate
 management. The SSL certificates are signed by Lets Encrypt.
 
-The machine hosting the app is the course-provisioned VM.
+There are two nginx servers in front of the app. The `docker-compose.yml` nginx-proxy
+service serves the app over HTTPS and forwards requests to the frontend's nginx.
+The frontend's nginx routes requests to the backend if the path starts with `/api`,
+otherwise the built React app is served directly by the frontend.
 
 ### CI
 
@@ -230,7 +230,7 @@ Deploy:
   single-use container on the backend image (`docker compose run --rm`)
 - `flock` is used to prevent overlapping runs
 - cron job output is appended to `~/hexfall-cron.log`
-- the VM clock is UTC, which is when games cut off and resolve at
+- the VM clock is UTC; game cutoff and resolution times are based on this (UTC 00:00)
 - if the VM was down, the next hourly run backfills anything that was missed
 
 ### Discord app
@@ -262,8 +262,8 @@ commands are upserted.
 
 ### Backend logs
 
-The backend app has a logging middleware, and error logging functions for tracing
-access to the app and auditing user actions. Check the log by running the following
+The backend app has a logging middleware, and error logging functions for tracking
+app activity and auditing user actions. Check the log by running the following
 command in the project root on the VM (`~/hexfall/`):
 
 ```bash
@@ -272,17 +272,26 @@ docker compose logs -f backend
 
 ## Challenges
 
->What is the top 3 most challenging things that you have learned/developed for you app? Please restrict your answer to only three items. 
+> What is the top 3 most challenging things that you have learned/developed for you app? Please restrict your answer to only three items. 
 
 1. Implementing communications with Discord APIs for OAuth and user interactions. It took a lot of
    time and effort to go through the documentation to extract what was needed for Hexfall, and
-   required frequent backs and forths between code and docs during implementation. 
+   required frequent backs and forths between code and docs during implementation. In addition to
+   matching responses to Discord's interactions data structures, there were other non-functional
+   things that needed attention, such as security via the `state` parameter during OAuth, and validating
+   request headers and signatures (though Discord provided the middleware implementation for validating
+   request headers and signatures, so we only needed to use it as told).
 2. Using React components to develop the frontend, we weren't very familiar with this framework. So we had
    to learn and implement things as we developed. To name a few: components, hooks (useState, useEffect, useContext),
    'createPortal' API from 'react-dom', rendering behaviour/order (triggering renders on updating state, rendering
-   components, committing changes; effects run after commits).
+   components, committing changes; effects run after commits). Implementing the game board was a bit challenging,
+   since we had to learn how to use the `polygon` element to generate the board, and then managing states to record
+   user actions.
 3. Working with graphics rendering in Javascript using HTML elements was new, and going through the documentation
-   took some time.
+   took some time. Also, animations with GSAP were tricky, as we needed to learn a few concepts presented in this
+   library (such as timelines and tweens); it took some time to get familiar. Additionally, we also needed to figure
+   out how to composing everything with `useGSAP()`, which is GSAP's useEffect in React, but it also handles animation
+   cleanup. When implementing the animations, we needed tools from all three of JavaScript built-ins, React, and GSAP.
 
 ## Contributions
 
@@ -314,6 +323,7 @@ Le Xu:
 	* Auth API requests and UI Components
 	* User and Notifier context providers
 	* Overlay helper component
+	* Game board and replay animations
 
 Xiaoran Zhang:
 
