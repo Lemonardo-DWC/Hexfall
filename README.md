@@ -15,7 +15,7 @@
 - Deployed URL: [link](https://cscc09f26-project-group-3.amazingcloud.space)
 
 > Provide the link to your youtube video. Please make sure the link works.
-- Video URL: 
+- Video URL: [link](https://youtu.be/5xOkF76kvAs)
 
 ## Project Description
 
