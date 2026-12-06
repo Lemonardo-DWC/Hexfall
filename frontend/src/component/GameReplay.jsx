@@ -80,8 +80,6 @@ export default function GameReplay({ replayHexes }) {
 
     return (
         <div id="game-replay">
-            <h3>Game Replay</h3>
-
             <p>Click a hex to view its details.</p>
 
             <div id="replay-map">
