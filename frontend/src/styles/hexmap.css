@@ -100,8 +100,14 @@
     cursor: pointer;
 }
 
-.hex:hover {
+/* .hex-hover is the enlarged copy HexMap.jsx draws over the hovered hex */
+.hex:hover,
+.hex.hex-hover {
     fill: #64748b;
+}
+
+.hex-hover {
+    pointer-events: none;
 }
 
 .hex.occupied {
