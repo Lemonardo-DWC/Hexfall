@@ -107,6 +107,9 @@ export default function GameResults({ game, onClose }) {
                     <button className="results-close-button" onClick={onClose} aria-label="Close game results">×</button>
                 </div>
 
+		    {/* Game replay */}
+                {details !== null && (<GameReplay replayHexes={details.hexes} />)}
+
                 <p className="results-date">{game.game_date}</p>
                 {loading && <p>Loading game results...</p>}
                 {error !== "" && <p>{error}</p>}
@@ -202,7 +205,6 @@ export default function GameResults({ game, onClose }) {
                     </div>)}
                 </section>
 
-                {details !== null && (<GameReplay replayHexes={details.hexes} />)}
                 <button onClick={onClose}>Close</button>
             </div>
         </Overlay>
