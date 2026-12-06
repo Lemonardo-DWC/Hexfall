@@ -48,7 +48,10 @@ Modifiers (one per game, randomly assigned):
 ```
 
 Players are able to view the results of past games, along with a summary of the moves of all
-participants in the game, and the player's own performance.
+participants in the game, and the player's own performance. Each game's results open with an
+animated replay of the board, revealing the occupied hexes, then the attacked hexes, then the
+hexes that were both; it can be played again with a replay button. On the game board, hovering
+over a hex enlarges it.
 
 There is also a running leaderboard each week, which shows the standings of players who have
 participated in at least one resolved game of that week. At the end of each week, the leaderboard
@@ -74,8 +77,8 @@ These commands are 'slash commands' and can be invoked in servers where the Disc
 is installed. (There's an option to install for the user, but we weren't able to use it in channels where
 the bot wasn't present) **Example usage:** `/results`, `/stats @wumpus`. (Wumpus is Discord's mascot)
 
-Requests that can be abused are rate limited: authentication endpoints are limited by IP addresses, move
-submissions and profile/avatar updates are limited by users.
+Requests that can be abused are rate limited: login & registration endpoints are limited by IP addresses, move
+submissions and profile/avatar updates are limited by user ids.
 
 ### Changes from the proposal
 
@@ -84,7 +87,6 @@ Dropped because of time constraints:
 - live online user count and submitted-move counters
 - localization (English and French) and local-time display of the daily cutoff
 - shareable profile links with generated preview images
-- animated results replay (we dont have animation)
 
 Changed:
 
@@ -120,8 +122,9 @@ Project Root
     │   ├── 03_seed_modifiers.sql
     │   ├── 04_connect_pg_simple.sql
     │   └── schema.md
-    └── ops ---------------------------- cron
-        └── crontab
+    └── ops ---------------------------- server operations
+        ├── crontab -------------------- cron schedule for the resolution job
+        └── nginx-proxy.conf ----------- config for the nginx-proxy docker compose service (upload size limit)
 ```
 
 There are also separate README files in `backend/src` and `frontend` which
@@ -148,6 +151,9 @@ built-in `node:crypto` module. Tests use Node's built-in `node:test` module.
 Frontend is built with JS, React, Vite. Libraries used are:
 
 - axios: network requests
+- gsap: animations (game board hover, results replay)
+- @gsap/react: useGSAP() hook for React, replacement for useEffect with added
+               functionality of automatic cleanup
 - react: components and hooks
 - react-dom: for interacting with the DOM through react
 
@@ -156,7 +162,7 @@ The stat card is drawn with the browser's Canvas API.
 Third-party API:
 
 - Discord: OAuth2, Discord Bot/App interactions
-           (slash commands to interact with certain statistics in Hexfall)
+           (slash commands to view certain statistics in Hexfall)
 
 ### Additional Details
 
@@ -164,18 +170,26 @@ A cron job runs a script (`backend/src/jobs/resolve.mjs`) every hour, resolving
 games past their cutoff time, freezes final ranks for past weeks, and creates
 upcoming games.
 
+The script is safe to run any number of times; it skips finished work to avoid
+double counting, and backfills when necessary.
+
 Scoring is a function with no database access so it can be tested on mock data.
 See `backend/src/game/scoring.test.mjs`
 
-The script is safe to run any number of times; it skips finished work to avoid
-double counting, and backfills when necessary.
+Uploads are limited to 5MB at every layer:
+
+- Docker compose's nginx-proxy service
+- Frontend's nginx
+- Backend's avatar upload (multer)
 
 ## Deployment
 
 > Explain how you have deployed your application.
 
-Nginx as reverse proxy, placed in front of the frontend and backend. Paths starting
-with `/api` are routed to the backend, and everything else is routed to the frontend.
+There are two nginx servers in front of the app. The `docker-compose.yml` nginx-proxy
+service serves the app over HTTPS and forwards requests to the frontend's nginx.
+The frontend's nginx routes requests to the backend if the path starts with `/api`,
+otherwise the built React app is served directly by the frontend.
 
 The application is served over HTTPS, using acme-companion for automated certificate
 management. The SSL certificates are signed by Lets Encrypt.
