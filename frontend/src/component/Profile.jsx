@@ -1,7 +1,7 @@
 // Profile page
 import { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext.jsx';
-import {getMyProfile, updateMyProfile, uploadAvatar} from '@/api/profile.mjs';
+import {getMyProfile, updateMyProfile, uploadAvatar, deleteAvatar} from '@/api/profile.mjs';
 import { getUserStats } from '@/api/views.mjs';
 import '@/styles/profile.css';
 import { useNotifier } from '@/context/NotifierContext.jsx';
@@ -202,6 +202,27 @@ export default function Profile({ setCurrentPage }) {
         }
     }   
 
+    // Remove the profile picture
+    async function removeAvatar() {
+        if (saving === true) {
+            return;
+        }
+
+        setSaving(true);
+
+        try {
+            const data = await deleteAvatar();
+
+            setProfile(data);
+            setAvatarVersion(Date.now());
+            notifier.notifyMessage("Avatar removed.");
+        } catch (err) {
+            notifier.notifyError(err.message);
+        } finally {
+            setSaving(false);
+        }
+    }
+
     function exportStats() {
         // ai-assisted
         if (stats === null) {
@@ -268,27 +289,34 @@ export default function Profile({ setCurrentPage }) {
                 <section id="profile-info">
                     <div id="profile-summary">
 
-                        <label htmlFor="avatar-input" id="avatar-label">
+                        <div id="avatar-column">
+                            <label htmlFor="avatar-input" id="avatar-label">
+                                {profile.avatar_url !== null && (
+                                    <img
+                                    id="profile-avatar"
+                                    src={profile.avatar_url + "?v=" + avatarVersion}
+                                    alt="Profile avatar"
+                                    />
+                                )}
+
+                                {profile.avatar_url === null && (
+                                    <img
+                                    id="profile-avatar"
+                                    src="/images/default-avatar.png"
+                                    alt="Default profile avatar"
+                                    />
+                                )}
+
+                                <span id="avatar-edit" title="Change avatar">✎</span>
+                            </label>
+
+                            <input id="avatar-input" key={avatarVersion} type="file" accept="image/png,image/jpeg,image/webp" onChange={selectAvatar} disabled={saving}/>
+
+                            {/* only shown when not using the default avatar */}
                             {profile.avatar_url !== null && (
-                                <img
-                                id="profile-avatar"
-                                src={profile.avatar_url + "?v=" + avatarVersion}
-                                alt="Profile avatar"
-                                />
+                                <button type="button" id="avatar-remove" onClick={removeAvatar} disabled={saving}>Remove</button>
                             )}
-
-                            {profile.avatar_url === null && (
-                                <img
-                                id="profile-avatar"
-                                src="/images/default-avatar.png"
-                                alt="Default profile avatar"
-                                />
-                            )}
-
-                            <span id="avatar-edit" title="Change avatar">✎</span>
-                        </label>
-
-                        <input id="avatar-input" key={avatarVersion} type="file" accept="image/png,image/jpeg,image/webp" onChange={selectAvatar} disabled={saving}/>
+                        </div>
 
                         <div id="profile-details">
                             <h3>{profile.username}</h3>
