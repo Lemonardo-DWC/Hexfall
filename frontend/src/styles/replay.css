@@ -152,9 +152,22 @@
     text-align: center;
 }
 
-#game-replay > p {
+#replay-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#replay-controls p {
+    margin: 0;
     font-size: 14px;
     color: #94a3b8;
+}
+
+#replay-controls button {
+    padding: 6px 14px;
 }
 
 #replay-map {
