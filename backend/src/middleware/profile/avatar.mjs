@@ -43,7 +43,7 @@ function uploadAvatar(req, res, next) {
 
 		// multer error
 		if (err instanceof multer.MulterError) {
-			if (err.code == 'LIMIT_FILE_SIZE') return res.status(413).json('avatar file size is too large');
+			if (err.code == 'LIMIT_FILE_SIZE') return res.status(413).json('avatar file size is too large (max 5MB)');
 			return res.status(400).json('bad request');
 		}
 

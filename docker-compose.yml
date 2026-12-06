@@ -13,6 +13,7 @@ services:
         - vhost-d:/etc/nginx/vhost.d
         - html:/usr/share/nginx/html
         - acme:/etc/acme.sh
+        - ./internal/ops/nginx-proxy.conf:/etc/nginx/conf.d/hexfall_proxy.conf:ro
 
   acme-companion:
     image: nginxproxy/acme-companion
