@@ -92,7 +92,7 @@ backend/
         └── url.mjs ----------------- url operation helpers
 ```
 
-## Endpoints (INTENDED FOR DEVELOPMENT REFERENCE)
+## Endpoints (INTENDED FOR DEVELOPMENT REFERENCE ONLY)
 
 > [!NOTE]
 > This section was written with the help of AI, check the code
