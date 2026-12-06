@@ -1,25 +1,6 @@
 # Hexfall
 
-> [!NOTE]
-> This README should be used as reference for what the project consists of. `PROPOSAL.md` is outdated.
-> See [changes from the proposal](#changes-from-the-proposal)
->
-> credits can be found [here](https://cscc09f26-project-group-3.amazingcloud.space/credits.html).
-> 
-> Apparently Docker recently rebranded and also changed their website... so some of the
-> references linking to Docker docs might be broken...
-
-## Links
-
-> Provide the link to your deployed application. Please make sure the link works.
-- Deployed URL: [link](https://cscc09f26-project-group-3.amazingcloud.space)
-
-> Provide the link to your youtube video. Please make sure the link works.
-- Video URL: [link](https://youtu.be/5xOkF76kvAs)
-
 ## Project Description
-
-> Provide a detailed description of your app
 
 **Hexfall** is a daily game where the entire player population participate in the same game.
 The game takes place on a hexagonal board with radius of 10 hexes. Each day, players are able
@@ -80,31 +61,12 @@ the bot wasn't present) **Example usage:** `/results`, `/stats @wumpus`. (Wumpus
 Requests that can be abused are rate limited: login & registration endpoints are limited by IP addresses, move
 submissions and profile/avatar updates are limited by user ids.
 
-### Changes from the proposal
-
-Dropped because of time constraints:
-
-- live online user count and submitted-move counters
-- localization (English and French) and local-time display of the daily cutoff
-- shareable profile links with generated preview images
-
-Changed:
-
-- the Discord bot does not post daily results automatically; there wasn't a way for an installed
-  app to select a channel to post in by itself, for the servers it's installed to. However, the
-  functionality is still preserved with the `/results` slash command, which can be invoked by users.
-- the stack does not have TypeScript, Tailwind CSS, WebSockets, GitHub Container Registry
-
-## Development
-
-> Leaving deployment aside, explain how the app is built. Please describe the overall code design and be specific about the programming languages, framework, libraries and third-party api that you have used.
-
 ### Overall Project Structure:
 
 ```
 Project Root
 ├── .dockerignore
-├── .env ------------------------------- environment files (not in repo, but present on VM)
+├── .env ------------------------------- environment variables (not in repo, but present on VM)
 ├── .github
 │   └── workflows
 │       └── deploy.yml ----------------- ci
@@ -113,8 +75,8 @@ Project Root
 ├── README.md -------------------------- this readme
 ├── SSH_KEYS
 ├── docker-compose.yml ----------------- docker compose
-├── backend/...           (see 'backend/src/README.md')
-├── frontend/...          (see 'frontend/README.md')
+├── backend/...
+├── frontend/...
 └── internal
     ├── db ----------------------------- database scripts
     │   ├── 01_schema.sql
@@ -126,9 +88,6 @@ Project Root
         ├── crontab -------------------- cron schedule for the resolution job
         └── nginx-proxy.conf ----------- config for the nginx-proxy docker compose service (upload size limit)
 ```
-
-There are also separate README files in `backend/src` and `frontend` which
-contain more information about the respective project structures of each of them.
 
 ### Frameworks and Libraries
 
@@ -184,10 +143,6 @@ Uploads are limited to 5MB at every layer:
 
 ## Deployment
 
-> Explain how you have deployed your application.
-
-The machine hosting the app is the course-provisioned VM.
-
 The application is served over HTTPS, using acme-companion for automated certificate
 management. The SSL certificates are signed by Lets Encrypt.
 
@@ -226,134 +181,12 @@ Deploy:
 
 ### Scheduled jobs (cron)
 
-- on the VM, cron runs an hourly resolution job (`internal/ops/crontab`), as a
+- on the hosting machine, cron runs an hourly resolution job (`internal/ops/crontab`), as a
   single-use container on the backend image (`docker compose run --rm`)
 - `flock` is used to prevent overlapping runs
 - cron job output is appended to `~/hexfall-cron.log`
-- the VM clock is UTC; game cutoff and resolution times are based on this (UTC 00:00)
-- if the VM was down, the next hourly run backfills anything that was missed
-
-### Discord app
-
-Some of the Discord setup are in the Discord Developer Portal:
-
-- the app's 'Interactions Endpoint URL' points at
-  `https://cscc09f26-project-group-3.amazingcloud.space/api/discord/interactions/`.
-  Discord sends a signed `PING` request to this url when saving it, which the
-  signature middleware answers on its own. Discord also does automated, routine checks
-  against this endpoint for security, sometimes sending invalid signatures.
-- the OAuth2 redirect urls for logging in and for account binding are registered on the
-  portal, matching the `redirect_uri` values inside `DISCORD_OAUTH_URL` and `DISCORD_BIND_URL`
-
-Slash commands are registered by hand, as a single-use container on the VM:
-
-```bash
-docker compose run --rm -T backend npm run register-commands
-```
-
-> [!NOTE]
-> The slash commands registration script technically can be used on a local dev machine,
-> since it just needs to send an authenticated request to Discord's API. The backend
-> README talks about this
-
-The app's command set matches `backend/src/discord/commands.mjs` exactly, so
-deleting a command there removes it from Discord on the next run, and any new/modified
-commands are upserted.
-
-### Backend logs
-
-The backend app has a logging middleware, and error logging functions for tracking
-app activity and auditing user actions. Check the log by running the following
-command in the project root on the VM (`~/hexfall/`):
-
-```bash
-docker compose logs -f backend
-```
-
-## Challenges
-
-> What is the top 3 most challenging things that you have learned/developed for you app? Please restrict your answer to only three items. 
-
-1. Implementing communications with Discord APIs for OAuth and user interactions. It took a lot of
-   time and effort to go through the documentation to extract what was needed for Hexfall, and
-   required frequent backs and forths between code and docs during implementation. In addition to
-   matching responses to Discord's interactions data structures, there were other non-functional
-   things that needed attention, such as security via the `state` parameter during OAuth, and validating
-   request headers and signatures (though Discord provided the middleware implementation for validating
-   request headers and signatures, so we only needed to use it as told).
-2. Using React components to develop the frontend, we weren't very familiar with this framework. So we had
-   to learn and implement things as we developed. To name a few: components, hooks (useState, useEffect, useContext),
-   'createPortal' API from 'react-dom', rendering behaviour/order (triggering renders on updating state, rendering
-   components, committing changes; effects run after commits). Implementing the game board was a bit challenging,
-   since we had to learn how to use the `polygon` element to generate the board, and then managing states to record
-   user actions.
-3. Working with graphics rendering in Javascript using HTML elements was new, and going through the documentation
-   took some time. Also, animations with GSAP were tricky, as we needed to learn a few concepts presented in this
-   library (such as timelines and tweens); it took some time to get familiar. Additionally, we also needed to figure
-   out how to composing everything with `useGSAP()`, which is GSAP's useEffect in React, but it also handles animation
-   cleanup. When implementing the animations, we needed tools from all three of JavaScript built-ins, React, and GSAP.
-
-## Contributions
-
-> Describe the contribution of each team member to the project. Please provide the full name of each team member (but no student number).
-
-Le Xu:
-
-- Docker setup (docker-compose.yml, Dockerfile)
-- CI/CD and automation setup
-	* Github Actions
-	* Nginx
-	* cron
-- Initial DB setup
-	* sql scripts
-	* credentials and networking
-- Discord OAuth and Bot/App integration
-	* users can use Discord for OAuth login/registration
-	* users can install the Hexfall app to their Discord account or server and use slash commands
-	* Discord command registration script
-- Backend work
-	* Routers for auth, game, profile, views, and Discord
-	* Middlewares used for endpoints in each router
-	* Rate limiting on non-Discord endpoints
-	* Utility files to help with implementation of all/most backend functions
-	* Game resolution script
-	* Test for game scoring function
-- Frontend work
-	* API request wrapper for axios
-	* Auth API requests and UI Components
-	* User and Notifier context providers
-	* Overlay helper component
-	* Game board and replay animations
-
-Xiaoran Zhang:
-
-- Frontend development
-    * Initial frontend implementation using HTML, CSS, and JavaScript
-    * Migration of frontend pages to React
-    * Page navigation and React state management
-    * Game, Leaderboard, Profile, and Result History pages
-- Game board and visualization
-    * Hexagonal coordinate system and dynamic SVG rendering
-    * Interactive occupation and attack selection
-    * Game countdown timer
-    * Historical game results and interactive replay
-- Frontend-backend integration
-    * API requests for game, leaderboard, profile, and game results
-    * Move submission, updates, and state restoration
-    * Leaderboard and game history pagination
-    * Profile editing and avatar uploads
-    * Career statistics display and CSV export
-- UI/UX design
-    * Overall frontend redesign and CSS styling
-    * Welcome page and navigation menu
-    * Leaderboard, profile, and game results interfaces
-    * Frontend code cleanup
-
-## One more thing? 
-
-> Any additional comment you want to share with the course staff
-
-## Leftover Dev Reference Stuff (For Interested Readers)
+- the host machine's clock is UTC; game cutoff and resolution times are based on this (UTC 00:00)
+- if the host machine was down, the next hourly run backfills anything that was missed
 
 ### Developing Locally
 
@@ -376,50 +209,3 @@ npm run dev
 # from backend/src (run the tests)
 node --test
 ```
-
-### Url Paths (IMPORTANT)
-
-in production, nginx routes requests starting with `/api` to backend, and all others
-to frontend
-
-in local development (running frontend with 'npm run dev'), vite has been configured
-to route paths starting with `/api` to `localhost:3000`
-
-regarding url paths for local dev:
-
-The following lines should be this in `.env` for local development:
-
-```
-FRONTEND_URL="http://localhost:5173"
-BACKEND_URL="http://localhost:3000"
-
-DISCORD_OAUTH_URL="https://discord.com/oauth2/authorize?client_id=1570597951154421913&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fapi%2Fauth%2Fredirect%2Fdiscord%2Foauth&scope=identify&prompt=consent"
-DISCORD_BIND_URL="https://discord.com/oauth2/authorize?client_id=1570597951154421913&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fapi%2Fauth%2Fredirect%2Fdiscord%2Fbind_account&scope=identify&prompt=consent"
-```
-
-and this for production:
-
-```
-FRONTEND_URL="https://cscc09f26-project-group-3.amazingcloud.space"
-BACKEND_URL="https://cscc09f26-project-group-3.amazingcloud.space"
-
-DISCORD_OAUTH_URL="https://discord.com/oauth2/authorize?client_id=1570597951154421913&response_type=code&redirect_uri=https%3A%2F%2Fcscc09f26-project-group-3.amazingcloud.space%2Fapi%2Fauth%2Fredirect%2Fdiscord%2Foauth&scope=identify&prompt=consent"
-DISCORD_BIND_URL="https://discord.com/oauth2/authorize?client_id=1570597951154421913&response_type=code&redirect_uri=https%3A%2F%2Fcscc09f26-project-group-3.amazingcloud.space%2Fapi%2Fauth%2Fredirect%2Fdiscord%2Fbind_account&scope=identify&prompt=consent"
-```
-
-### Environment Variables
-
-a local repository on the project VM has been set up: `~/hexfall-env/`
-
-> [!important]
-> do not add a remote to the repository
-
-it contains a `README.md` on where to include it for each described situation,
-and a `.env` file to copy to your local machine for local development
-
-### Project Structure
-
-Structure and local dev notes for each app are in their respective directories
-
-- `backend/src/README.md`
-- `frontend/README.md`
